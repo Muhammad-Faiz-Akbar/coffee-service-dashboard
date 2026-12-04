@@ -54,7 +54,8 @@ Alasannya: env var `DATABASE_URL` ikut pindah saat transfer (masih menunjuk DB l
 
 Di project Supabase **baru** → **Settings → Database → Connection string → tab ORM (Prisma)**:
 
-- `DATABASE_URL` = session pooler **port 5432**, tambahkan `?connection_limit=5`
+- `DATABASE_URL` = session pooler **port 5432**, tambahkan `?connection_limit=1&pool_timeout=15`
+  (bukan 5 — lihat catatan batas koneksi di bawah)
 - `DIRECT_URL` = session pooler **port 5432** tanpa parameter tambahan
 
 > Kenapa 5432, bukan 6543? Backend ini bukan serverless murni untuk query berat; session pooler ±100 ms/query vs transaction pooler ±600 ms/query. Sudah diukur sebelumnya.
@@ -145,7 +146,7 @@ Setelah transfer, env var masih menunjuk database **lama**. Perbarui di project 
 
 | Key | Nilai baru |
 |---|---|
-| `DATABASE_URL` | connection string Supabase **baru** (port 5432, `?connection_limit=5`) |
+| `DATABASE_URL` | connection string Supabase **baru** (port 5432, `?connection_limit=1&pool_timeout=15`) |
 | `DIRECT_URL` | connection string Supabase **baru** (port 5432) |
 
 Sekalian rapikan yang lain di project yang sama:
@@ -246,7 +247,7 @@ Kode baru mengembalikan `"version": "1.1.0"` beserta `models` dan `rag`. Kode la
 
 | Key | Nilai | Wajib |
 |---|---|---|
-| `DATABASE_URL` | Supabase baru, port 5432, `?connection_limit=5` | ya |
+| `DATABASE_URL` | Supabase baru, port 5432, `?connection_limit=1&pool_timeout=15` | ya |
 | `DIRECT_URL` | Supabase baru, port 5432 | ya |
 | `JWT_SECRET` | string acak panjang | ya |
 | `JWT_EXPIRES_IN` | `7d` | opsional |

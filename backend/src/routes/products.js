@@ -94,6 +94,10 @@ export const getProductImage = [
       'Content-Type': mime,
       'Content-Length': String(buffer.length),
       'Cache-Control': versioned ? 'public, max-age=604800, immutable' : 'no-store',
+      // Frontend dan API beda domain. Helmet default memasang
+      // Cross-Origin-Resource-Policy: same-origin, yang membuat browser
+      // menolak menampilkan gambar ini (<img> jadi ikon rusak).
+      'Cross-Origin-Resource-Policy': 'cross-origin',
     });
     res.send(buffer);
   }),

@@ -61,7 +61,7 @@ Kebutuhan: Node.js ≥ 20, Python ≥ 3.10, dan akun [Supabase](https://supabase
 ### 1. Database (Supabase)
 1. Buat project di Supabase.
 2. Klik tombol **Connect → tab ORM** dan salin alamat pooler. Isi **keduanya** dengan **session pooler port 5432**:
-   - `DATABASE_URL` = `...pooler.supabase.com:5432/postgres?connection_limit=5`
+   - `DATABASE_URL` = `...pooler.supabase.com:5432/postgres?connection_limit=1&pool_timeout=15` (session pooler Supabase hanya 15 klien)
    - `DIRECT_URL` = `...pooler.supabase.com:5432/postgres`
    - Ganti `[YOUR-PASSWORD]` **beserta kurung sikunya** dengan password database.
    - Kenapa bukan port 6543? Hasil uji: transaction pooler ±600 ms/query, session pooler ±100 ms/query. Backend ini server yang terus menyala, jadi session mode lebih cocok.
