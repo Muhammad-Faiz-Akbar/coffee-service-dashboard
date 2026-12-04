@@ -18,25 +18,33 @@ const GREEN = '\x1b[32m';
 const DIM = '\x1b[2m';
 const RESET = '\x1b[0m';
 
+// Placeholder seperti "<ref-produksi>" (dari file contoh) harus dianggap
+// BELUM DIISI. Kalau tidak, pengaman diam-diam tidak aktif: ref tidak akan
+// pernah cocok, sehingga perintah berbahaya lolos tanpa peringatan.
+const isPlaceholder = (v) => !v || /^<.*>$/.test(v.trim());
+
 export function dbInfo(url = process.env.DATABASE_URL || '') {
   const ref = url.match(/postgres\.([a-z0-9]+):/)?.[1] ?? null;
   const port = url.match(/:(\d{4,5})\/postgres/)?.[1] ?? null;
   const host = url.match(/@([^:/]+)/)?.[1] ?? null;
+  const prodRef = process.env.PROD_DB_REF;
+  const known = !isPlaceholder(prodRef);
   return {
     ref,
     port,
     host,
+    prodRefKnown: known,
     mode: port === '6543' ? 'transaction' : port === '5432' ? 'session' : 'tidak dikenal',
-    isProduction: Boolean(ref && process.env.PROD_DB_REF && ref === process.env.PROD_DB_REF),
+    isProduction: Boolean(ref && known && ref === prodRef.trim()),
   };
 }
 
 function banner(info) {
   const label = info.isProduction
     ? `${RED}PRODUKSI — data UMKM sungguhan${RESET}`
-    : process.env.PROD_DB_REF
+    : info.prodRefKnown
       ? `${GREEN}bukan produksi${RESET}`
-      : `${YELLOW}PROD_DB_REF belum diisi — tidak bisa memastikan${RESET}`;
+      : `${YELLOW}PROD_DB_REF belum diisi (masih placeholder) — pengaman TIDAK aktif${RESET}`;
   console.log(`${DIM}database  :${RESET} ${info.ref ?? '?'} · port ${info.port ?? '?'} (${info.mode}) · ${label}`);
 }
 
@@ -50,6 +58,14 @@ export async function guardDb({ action, destructive = false }) {
   if (!info.ref) {
     console.warn(`${YELLOW}⚠ DATABASE_URL tidak terbaca. Pastikan .env sudah diisi.${RESET}\n`);
     return;
+  }
+
+  if (!info.prodRefKnown && destructive) {
+    console.warn(
+      `${YELLOW}⚠ Pengaman tidak aktif: PROD_DB_REF belum diisi dengan benar.${RESET}\n` +
+        '  Tanpa itu, perintah destruktif TIDAK bisa membedakan produksi dari pengembangan.\n' +
+        '  Isi PROD_DB_REF di file env yang sedang dipakai (lihat docs/STAGING-SETUP.md).\n',
+    );
   }
 
   if (!info.isProduction) {
