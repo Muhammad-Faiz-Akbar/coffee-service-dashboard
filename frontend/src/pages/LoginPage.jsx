@@ -35,7 +35,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen place-items-center bg-gradient-to-b from-brand-100 via-brand-50 to-[#f7f5f2] px-4 py-10">
+    <div className="grid min-h-screen place-items-center bg-gradient-to-b from-brand-100 via-brand-50 to-(--app-bg) px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="grid size-14 place-items-center rounded-2xl bg-brand-700 text-white shadow-lg shadow-brand-700/20">

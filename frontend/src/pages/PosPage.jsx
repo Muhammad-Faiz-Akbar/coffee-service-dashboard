@@ -218,7 +218,8 @@ export default function PosPage() {
 
   return (
     <div className="lg:grid lg:grid-cols-[1fr_380px] lg:gap-6">
-      <div className="min-w-0">
+      {/* Di ponsel, beri ruang untuk bar keranjang agar baris terakhir tidak tertutup */}
+      <div className={cx('min-w-0', cartCount > 0 && 'pb-20 lg:pb-0')}>
         {/* Ringkasan hari ini */}
         <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
           {[
@@ -349,7 +350,7 @@ export default function PosPage() {
 
       {/* Bar keranjang ponsel */}
       {cartCount > 0 && (
-        <div className="fixed inset-x-0 bottom-[68px] z-30 px-3 lg:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom))] z-30 px-3 lg:hidden">
           <button
             type="button"
             onClick={() => setCartOpen(true)}

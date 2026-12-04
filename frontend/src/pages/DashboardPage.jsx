@@ -78,10 +78,16 @@ export default function DashboardPage() {
             <CardHeader
               title="Pemasukan vs pengeluaran"
               subtitle="Arahkan kursor/ketuk batang untuk melihat angka & saldo."
-              action={<Segmented options={GROUP_OPTIONS} value={groupBy} onChange={setGroupBy} className="hidden sm:inline-flex" />}
+              action={(
+                // Dibungkus div: kelas `hidden` langsung di Segmented kalah oleh `inline-flex` bawaannya,
+                // sehingga tab ini ikut tampil (dobel) di ponsel.
+                <div className="hidden sm:block">
+                  <Segmented options={GROUP_OPTIONS} value={groupBy} onChange={setGroupBy} />
+                </div>
+              )}
             />
             <div className="px-3 pb-4 pt-3 sm:px-5">
-              <Segmented options={GROUP_OPTIONS} value={groupBy} onChange={setGroupBy} className="mb-3 w-full sm:hidden [&>button]:flex-1" />
+              <Segmented options={GROUP_OPTIONS} value={groupBy} onChange={setGroupBy} className="mb-3 w-full sm:hidden [&>button]:flex-1 [&>button]:px-2" />
               {loading ? <Skeleton className="h-[280px]" /> : <IncomeExpenseChart buckets={s.buckets} />}
               <div className="mt-2 text-right">
                 <Link to={`/rekap?from=${range.from}&to=${range.to}&groupBy=${groupBy}`} className="text-sm font-semibold text-brand-700">Lihat tabel rekap →</Link>

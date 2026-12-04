@@ -17,6 +17,10 @@ Isi layanan:
 
 ## 1. Masalah yang diselesaikan model
 
+**Pengguna sasaran:** pemilik Coffee Service, Pak Rahmat Farhan (Banda Aceh). Ia memakai dashboard, ringkasan AI, prediksi penjualan, dan asisten. Barista yang bertugas sebagai kasir memakai halaman penjualan saja; HPP dan laba tidak dikirim ke akun kasir.
+
+**Bagaimana masalah ini ditangani sebelum ada solusi:** penjualan kasir direkap manual di Google Spreadsheet. Rekap itu tidak tersimpan otomatis sehingga sering harus diulang, dan pemilik tidak bisa memantau penjualan secara realtime. Perhitungan pendapatan (HPP, harga jual, gaji, listrik, air, sewa) dibuat terpisah di file Excel per bulan.
+
 Pemilik Coffee Service (Pak Rahmat Farhan) selama ini hanya punya rekap Excel bulanan, sehingga:
 
 1. **Tidak tahu perkiraan penjualan beberapa hari ke depan.** Akibatnya belanja bahan baku hanya berdasarkan perasaan: bahan kurang di akhir pekan yang ramai, atau berlebih lalu terbuang.
