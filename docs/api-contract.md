@@ -97,7 +97,7 @@ Token berlaku 7 hari (`JWT_EXPIRES_IN`). Payload: `{ id, role }` dengan `role` =
 | POST | `/products/:id/image` | OWNER | `{dataUrl}` JPEG/PNG/WebP, maks 500 KB setelah decode |
 | DELETE | `/products/:id/image` | OWNER | hapus foto |
 
-**Catatan `hpp`:** dokumentasi sebelumnya menyebut HPP hanya untuk OWNER. Itu **tidak benar** — `hpp` masih ikut di respons `GET /products` untuk semua peran. Yang menyembunyikan hanya tampilan (`isOwner`). Celah ini dicatat sebagai P1 di `docs/ACCOUNTS.md` dan `docs/PROGRESS-2026-12-04.md`.
+**Catatan `hpp`:** `hpp` **hanya** dikirim ke pemanggil dengan peran OWNER. Untuk KASIR, `hpp` tidak ada di respons `GET /products` dan tidak ada `hpp`/`grossProfit`/`unitHpp` di `GET /reports/daily`. Angka yang kasir butuhkan (harga jual, penjualan, pengeluaran, saldo, jumlah transaksi, cup, rata-rata, metode bayar) tetap dikirim.
 
 **Catatan foto menu:**
 

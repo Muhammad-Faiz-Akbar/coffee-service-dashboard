@@ -32,19 +32,20 @@ Diuji langsung ke API produksi sebagai akun KASIR:
 | `GET /exports` | **403** |
 | `GET /cash-entries` | 200 (kasir memang mencatat kas) |
 
-### Celah yang masih ada: HPP terbaca lewat API
+### HPP tidak lagi terbaca kasir
 
-Di tampilan, HPP dan laba disembunyikan untuk kasir (`isOwner`), **tetapi** nilai itu masih ikut di respons API: `GET /products` menyertakan `hpp`, dan laporan harian menyertakan `hpp` serta `grossProfit`.
+Dulu `GET /products` dan `GET /reports/daily` tetap mengirim `hpp` serta `grossProfit` ke kasir, meski tampilan menyembunyikannya — kasir yang membuka DevTools bisa melihat margin.
 
-Artinya kasir yang membuka DevTools browser bisa melihat margin. **Belum diperbaiki** karena mengubah bentuk respons berisiko memunculkan "Rp NaN" di laporan, dan itu tidak layak dilakukan menjelang demo.
+Sekarang ditutup di server (`backend/src/utils/redact.js`, dipakai di `routes/products.js` dan `routes/reports.js`):
 
-Perbaikan yang disarankan (dicatat sebagai P1 di `docs/PROGRESS-2026-12-04.md`):
+| Endpoint | KASIR | OWNER |
+|---|---|---|
+| `GET /products` | tanpa `hpp` | dengan `hpp` |
+| `GET /reports/daily` | tanpa `hpp`, `grossProfit`, `unitHpp` | lengkap |
 
-1. `GET /products` — hilangkan `hpp` bila `req.user.role !== 'OWNER'`
-2. Laporan harian & rekap — hilangkan `hpp`, `grossProfit`, `unitHpp` untuk non-OWNER
-3. Pastikan `RecapPage.jsx` dan `DailyPage.jsx` tidak membaca field itu pada jalur non-OWNER
+Yang tetap dikirim ke kasir: harga jual, penjualan, pengeluaran, saldo bersih, jumlah transaksi, cup, rata-rata, dan metode bayar — semuanya ia butuhkan untuk bekerja.
 
-Dampak praktis sekarang: **kecil** — kasir perlu sengaja membuka DevTools. Tetap dicatat agar tidak diklaim sebagai sudah aman.
+Diuji oleh tes integrasi: kasir `hpp` = `undefined`, owner `hpp` = 7000 pada menu uji.
 
 ---
 
@@ -204,7 +205,7 @@ Kalau semua akun OWNER tidak bisa diakses, jalankan perintah yang sama dengan us
 
 - [x] Akun demo (`owner`, `kasir`) sudah dihapus
 - [ ] Password pemilik diganti dari yang tercetak di terminal
-- [ ] HPP tidak lagi terbaca kasir lewat API (celah di §1, P1)
+- [x] HPP tidak lagi terbaca kasir lewat API
 - [ ] Setiap karyawan punya akun sendiri
 - [ ] `JWT_SECRET` di Vercel bukan nilai contoh
 - [ ] Repository tetap publik **tanpa** password tertulis di dokumentasi

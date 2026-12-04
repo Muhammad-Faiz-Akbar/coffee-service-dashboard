@@ -27,7 +27,12 @@ cd frontend && npm run build
 
 ---
 
-# PRIORITAS 1 — Tutup kebocoran HPP
+# PRIORITAS 1 — Tutup kebocoran HPP ✅ SUDAH DIKERJAKAN
+
+> **Lewati bagian ini.** Sudah diselesaikan 4 Des 2026 di `backend/src/utils/redact.js`:
+> `hpp` tidak dikirim ke KASIR di `GET /products`, dan `hpp`/`grossProfit`/`unitHpp`
+> tidak dikirim di `GET /reports/daily`. Ada tes integrasi yang menjaganya.
+> Sisanya di bawah dibiarkan sebagai catatan cara kerjanya.
 
 **Kenapa:** di tampilan, HPP dan laba sudah disembunyikan untuk kasir (`isOwner`), tetapi **API tetap mengirimkannya**. Kasir yang membuka DevTools bisa melihat margin. Ini membuat klaim "kasir dibatasi" tidak sepenuhnya benar.
 

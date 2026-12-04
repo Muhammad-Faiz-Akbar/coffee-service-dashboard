@@ -28,8 +28,12 @@ router.get(
     });
     // imageData tidak ikut daftar (bisa ratusan KB per menu). Klien hanya perlu
     // tahu apakah fotonya ada, lalu mengambil lewat /products/:id/image.
-    const products = rows.map(({ imageData, ...p }) => ({
+    // hpp hanya untuk OWNER: kasir tidak perlu margin untuk mencatat penjualan,
+    // dan sebelumnya nilai ini bisa dibaca lewat DevTools.
+    const isOwner = req.user?.role === 'OWNER';
+    const products = rows.map(({ imageData, hpp, ...p }) => ({
       ...p,
+      ...(isOwner ? { hpp } : {}),
       hasImage: Boolean(imageData),
     }));
     res.json({ status: 'success', data: { products } });

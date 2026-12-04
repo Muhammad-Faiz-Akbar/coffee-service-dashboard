@@ -162,6 +162,32 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     expect(besar.body.message).toMatch(/terlalu besar/i);
   });
 
+  it('hpp & laba tidak dikirim ke kasir, tetapi tetap ada untuk owner', async () => {
+    const kasirProduk = await request(app).get('/api/v1/products').set(auth(kasir));
+    expect(kasirProduk.status).toBe(200);
+    const barisKasir = kasirProduk.body.data.products.find((p) => p.id === product.id);
+    expect(barisKasir.price).toBe(18000);          // kasir tetap butuh harga
+    expect(barisKasir.hpp).toBeUndefined();        // margin milik owner
+
+    const ownerProduk = await request(app).get('/api/v1/products').set(auth(owner));
+    expect(ownerProduk.body.data.products.find((p) => p.id === product.id).hpp).toBe(7000);
+
+    const kasirHarian = await request(app).get(`/api/v1/reports/daily?date=${today}`).set(auth(kasir));
+    expect(kasirHarian.status).toBe(200);
+    expect(kasirHarian.body.data.totals.sales).toBeDefined();       // tetap bisa lihat penjualan
+    expect(kasirHarian.body.data.totals.hpp).toBeUndefined();
+    expect(kasirHarian.body.data.totals.grossProfit).toBeUndefined();
+    for (const p of kasirHarian.body.data.products) {
+      expect(p.hpp).toBeUndefined();
+      expect(p.unitHpp).toBeUndefined();
+      expect(p.grossProfit).toBeUndefined();
+    }
+
+    const ownerHarian = await request(app).get(`/api/v1/reports/daily?date=${today}`).set(auth(owner));
+    expect(ownerHarian.body.data.totals.hpp).toBeDefined();
+    expect(ownerHarian.body.data.totals.grossProfit).toBeDefined();
+  });
+
   it('kasir tidak boleh akses rekap periode / export (403)', async () => {
     expect((await request(app).get(`/api/v1/reports/summary?from=${today}&to=${today}`).set(auth(kasir))).status).toBe(403);
     expect((await request(app).get(`/api/v1/exports?from=${today}&to=${today}`).set(auth(kasir))).status).toBe(403);
