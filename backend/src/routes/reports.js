@@ -5,6 +5,7 @@ import { asyncHandler, unprocessable } from '../utils/errors.js';
 import { diffDays, todayKey } from '../utils/time.js';
 import { buildDaily, buildSummary } from '../services/reportService.js';
 import { GROUP_BY } from '../services/reportCore.js';
+import { redactMargins } from '../utils/redact.js';
 
 const router = Router();
 
@@ -23,7 +24,9 @@ router.get(
   validate({ query: J.object({ date: dateKey().label('Tanggal') }) }),
   asyncHandler(async (req, res) => {
     const date = req.valid.query.date || todayKey();
-    res.json({ status: 'success', data: await buildDaily(date) });
+    const data = await buildDaily(date);
+    // Kasir boleh melihat rekap harian, tetapi bukan HPP/laba.
+    res.json({ status: 'success', data: req.user?.role === 'OWNER' ? data : redactMargins(data) });
   }),
 );
 
