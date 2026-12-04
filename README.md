@@ -186,6 +186,8 @@ Realtime: client Socket.IO terhubung ke URL backend dengan `auth: { token }`. Se
 **Cek kesehatan deployment** setelah deploy/migrasi: `./scripts/verify-deployment.sh <fe-url> <be-url> <ai-url>`.
 **Mulai pakai data asli** (hapus data dummy, impor transaksi): [`docs/GO-LIVE-DATA.md`](docs/GO-LIVE-DATA.md).
 **Laporan progres terakhir:** [`docs/PROGRESS-2026-12-04.md`](docs/PROGRESS-2026-12-04.md).
+**Kesiapan submission** (apa yang masih kurang, per tanggal): [`docs/SUBMISSION-CHECKLIST.md`](docs/SUBMISSION-CHECKLIST.md).
+**Tugas untuk Claude / anggota lain:** [`docs/CLAUDE-TASKS.md`](docs/CLAUDE-TASKS.md).
 
 ---
 
