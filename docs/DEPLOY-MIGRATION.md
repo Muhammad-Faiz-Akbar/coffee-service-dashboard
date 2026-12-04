@@ -54,11 +54,49 @@ Alasannya: env var `DATABASE_URL` ikut pindah saat transfer (masih menunjuk DB l
 
 Di project Supabase **baru** → **Settings → Database → Connection string → tab ORM (Prisma)**:
 
-- `DATABASE_URL` = session pooler **port 5432**, tambahkan `?connection_limit=1&pool_timeout=15`
-  (bukan 5 — lihat catatan batas koneksi di bawah)
-- `DIRECT_URL` = session pooler **port 5432** tanpa parameter tambahan
+- `DATABASE_URL` = **transaction pooler port 6543**, dengan `?pgbouncer=true&connection_limit=1`
+- `DIRECT_URL` = **session pooler port 5432**, tanpa parameter tambahan (dipakai migrasi)
 
-> Kenapa 5432, bukan 6543? Backend ini bukan serverless murni untuk query berat; session pooler ±100 ms/query vs transaction pooler ±600 ms/query. Sudah diukur sebelumnya.
+> Kenapa 6543 untuk aplikasi? Karena backend ini berjalan di **Vercel (serverless)**.
+> Session mode 5432 menahan satu koneksi selama klien terhubung; instance Vercel tetap
+> "hangat" setelah request selesai, jadi beberapa instance saja sudah menghabiskan 15
+> koneksi Supabase dan **mengunci database untuk semua orang**. Transaction mode melepas
+> koneksi saat idle. Diukur: 5432 tetap terkunci bermenit-menit setelah dibanjiri,
+> 6543 pulih dalam ~5 detik. Selisih kecepatan (~600 ms vs ~100 ms per query) tidak
+> terasa untuk aplikasi kasir. Rincian + angka: §3.1a.
+
+### 3.1a Batas koneksi (penyebab paling sering "kadang error 500")
+
+Supabase memberi **15 koneksi** untuk seluruh database. `connection_limit` adalah jumlah
+koneksi yang boleh dibuka **satu instance**, bukan batas total. Jadi `15 ÷ connection_limit`
+= jumlah instance yang bisa hidup bersamaan.
+
+| Nilai | Instance maksimal | Akibat |
+|---|---|---|
+| `15` | **1** | satu instance memakai seluruh pool → sisanya ditolak |
+| `5` | 3 | instance keempat gagal |
+| **`1`** | **15** | aman |
+
+Angka lebih besar terasa "lebih longgar", padahal justru lebih cepat habis.
+
+Gejala kalau salah — termasuk dari health check, sehingga Vercel bisa menandai deployment
+tidak sehat:
+
+```
+FATAL: (EMAXCONNSESSION) max clients reached in session mode - pool_size: 15
+```
+
+**Diukur 4 Des 2026** pada deployment Vercel dengan session mode 5432:
+
+| Beban bersamaan | Hasil |
+|---|---|
+| 30 permintaan `/api/v1/health` | 19 sukses, **11 gagal 503** (`"db":"down"`) |
+| 40 permintaan | 20 sukses, **20 gagal** |
+| Sesudahnya, satu permintaan pun | **gagal** — pool terkunci beberapa menit |
+
+Dengan transaction pooler 6543 di mesin yang sama: 10 bersamaan → 10 sukses. Batas tetap
+15 transaksi serentak (warisan free tier Supabase), tetapi setelah beban berhenti layanan
+langsung normal kembali.
 
 Kalau password mengandung karakter khusus, **encode dulu**: `@` → `%40`, `#` → `%23`, `/` → `%2F`.
 
@@ -68,10 +106,10 @@ Dari laptop (butuh Node ≥ 20):
 
 ```bash
 cd backend
-export DATABASE_URL="postgresql://postgres.<ref-baru>:<password>@aws-1-<region>.pooler.supabase.com:5432/postgres?connection_limit=5"
-export DIRECT_URL="postgresql://postgres.<ref-baru>:<password>@aws-1-<region>.pooler.supabase.com:5432/postgres"
+export DATABASE_URL="postgresql://postgres.<ref-baru>:<PASSWORD>@aws-1-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1"
+export DIRECT_URL="postgresql://postgres.<ref-baru>:<PASSWORD>@aws-1-<region>.pooler.supabase.com:5432/postgres"
 
-npx prisma migrate deploy      # buat tabel
+npx prisma migrate deploy      # buat tabel (memakai DIRECT_URL, port 5432)
 npm run db:seed                # akun demo + 18 menu + data dummy Agu–Nov 2026
 ```
 
@@ -146,7 +184,7 @@ Setelah transfer, env var masih menunjuk database **lama**. Perbarui di project 
 
 | Key | Nilai baru |
 |---|---|
-| `DATABASE_URL` | connection string Supabase **baru** (port 5432, `?connection_limit=1&pool_timeout=15`) |
+| `DATABASE_URL` | Supabase baru, **port 6543**, `?pgbouncer=true&connection_limit=1` |
 | `DIRECT_URL` | connection string Supabase **baru** (port 5432) |
 
 Sekalian rapikan yang lain di project yang sama:
@@ -247,7 +285,7 @@ Kode baru mengembalikan `"version": "1.1.0"` beserta `models` dan `rag`. Kode la
 
 | Key | Nilai | Wajib |
 |---|---|---|
-| `DATABASE_URL` | Supabase baru, port 5432, `?connection_limit=1&pool_timeout=15` | ya |
+| `DATABASE_URL` | Supabase baru, port 6543, `?pgbouncer=true&connection_limit=1` | ya |
 | `DIRECT_URL` | Supabase baru, port 5432 | ya |
 | `JWT_SECRET` | string acak panjang | ya |
 | `JWT_EXPIRES_IN` | `7d` | opsional |
