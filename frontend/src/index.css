@@ -3,7 +3,30 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Warna utama: cokelat kopi */
+  /* Warna utama (default): biru dongker logo Coffee Service, 700 = #0c2957 */
+  --color-brand-50: #f1f4f9;
+  --color-brand-100: #e0e7f2;
+  --color-brand-200: #c2cfe4;
+  --color-brand-300: #93a9cc;
+  --color-brand-400: #5e7cad;
+  --color-brand-500: #3a5a8f;
+  --color-brand-600: #1e3f75;
+  --color-brand-700: #0c2957;
+  --color-brand-800: #0a2148;
+  --color-brand-900: #071833;
+
+  /* Seri grafik (palet tervalidasi CVD, slot 1 & 2) */
+  --color-income: #2a78d6;
+  --color-expense: #eb6834;
+}
+
+:root {
+  color-scheme: light;
+  --app-bg: #f5f7fa;
+}
+
+/* Tema lama: cokelat kopi. Dipilih lewat tombol tema (lib/theme.js). */
+[data-theme="cokelat"] {
   --color-brand-50: #faf6f1;
   --color-brand-100: #f3e9dd;
   --color-brand-200: #e6d2bb;
@@ -14,14 +37,7 @@
   --color-brand-700: #6f4e37;
   --color-brand-800: #4f3726;
   --color-brand-900: #33241a;
-
-  /* Seri grafik (palet tervalidasi CVD, slot 1 & 2) */
-  --color-income: #2a78d6;
-  --color-expense: #eb6834;
-}
-
-:root {
-  color-scheme: light;
+  --app-bg: #f7f5f2;
 }
 
 html,
@@ -31,7 +47,7 @@ body,
 }
 
 body {
-  background: #f7f5f2;
+  background: var(--app-bg);
   color: #1c1917;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;

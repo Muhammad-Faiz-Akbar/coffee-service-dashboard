@@ -113,7 +113,7 @@ export default function ExportPage() {
                     <input
                       type={format === 'xlsx' ? 'checkbox' : 'radio'}
                       name="dataset"
-                      className="mt-1 size-4 accent-[#6f4e37]"
+                      className="mt-1 size-4 accent-brand-700"
                       checked={active}
                       onChange={() => (format === 'xlsx' ? toggle(d.id) : setCsvDataset(d.id))}
                     />
