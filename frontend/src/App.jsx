@@ -13,6 +13,7 @@ const RecapPage = lazy(() => import('./pages/RecapPage'));
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
 const ExportPage = lazy(() => import('./pages/ExportPage'));
 const ProductsPage = lazy(() => import('./pages/ProductsPage'));
+const ReceiptSettingsPage = lazy(() => import('./pages/ReceiptSettingsPage'));
 const UsersPage = lazy(() => import('./pages/UsersPage'));
 const AssistantPage = lazy(() => import('./pages/AssistantPage'));
 
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/transaksi" element={<OwnerOnly><TransactionsPage /></OwnerOnly>} />
           <Route path="/export" element={<OwnerOnly><ExportPage /></OwnerOnly>} />
           <Route path="/produk" element={<OwnerOnly><ProductsPage /></OwnerOnly>} />
+          <Route path="/struk" element={<OwnerOnly><ReceiptSettingsPage /></OwnerOnly>} />
           <Route path="/pengguna" element={<OwnerOnly><UsersPage /></OwnerOnly>} />
           <Route path="/asisten" element={<OwnerOnly><AssistantPage /></OwnerOnly>} />
           <Route path="*" element={<Navigate to={home} replace />} />

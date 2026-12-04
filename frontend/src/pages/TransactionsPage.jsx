@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Ban, ChevronLeft, ChevronRight, Receipt, Search } from 'lucide-react';
+import { Ban, ChevronLeft, ChevronRight, Printer, Receipt, Search } from 'lucide-react';
 import { errorMessage } from '../lib/api';
 import { PAYMENT_LABEL, num, rupiah } from '../lib/format';
 import { fmtDate, fmtTime, presetRange, toKey } from '../lib/dates';
 import { useTransactions } from '../lib/queries';
 import DateRangePicker from '../components/DateRangePicker';
 import VoidDialog from '../components/VoidDialog';
+import ReceiptDialog from '../components/ReceiptDialog';
 import {
   Badge, Button, Card, EmptyState, ErrorState, Modal, PageHeader, Segmented, Skeleton, cx,
 } from '../components/ui';
@@ -17,6 +18,7 @@ export default function TransactionsPage() {
   const [status, setStatus] = useState('ALL');
   const [page, setPage] = useState(1);
   const [detail, setDetail] = useState(null);
+  const [receiptTrx, setReceiptTrx] = useState(null);
   const [voiding, setVoiding] = useState(null);
 
   useEffect(() => {
@@ -101,10 +103,14 @@ export default function TransactionsPage() {
             <div className="tabular flex justify-between border-t border-stone-200 pt-2 font-bold"><span>Total</span><span>{rupiah(detail.total)}</span></div>
             {detail.note && <p className="text-sm text-stone-600">Catatan: {detail.note}</p>}
             {detail.status === 'VOID' && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">Dibatalkan: {detail.voidReason}</p>}
+            <Button variant="secondary" icon={Printer} className="w-full" onClick={() => { setReceiptTrx(detail); setDetail(null); }}>
+              Cetak ulang struk
+            </Button>
           </div>
         )}
       </Modal>
       <VoidDialog trx={voiding} onClose={() => setVoiding(null)} />
+      <ReceiptDialog key={receiptTrx?.id ?? 'none'} trx={receiptTrx} onClose={() => setReceiptTrx(null)} />
     </div>
   );
 }

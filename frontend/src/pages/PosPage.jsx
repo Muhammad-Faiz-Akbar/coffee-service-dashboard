@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
-import { Ban, Coffee, Minus, Plus, Search, ShoppingBag, Trash2, X } from 'lucide-react';
+import { Ban, Coffee, Minus, Plus, Printer, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useSync } from '../context/SyncContext';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../lib/api';
@@ -15,6 +15,9 @@ import {
 } from '../components/ui';
 import VoidDialog from '../components/VoidDialog';
 import { imageUrlFor } from '../lib/image';
+import { buildReceipt } from '../lib/receipt';
+import { printReceipt, useAutoPrint } from '../lib/printReceipt';
+import ReceiptDialog, { useReceiptStore } from '../components/ReceiptDialog';
 
 const DRAFT_KEY = 'cs_cart_draft_v1';
 const PRODUCTS_CACHE = 'cs_products_cache_v1';
@@ -33,7 +36,7 @@ function loadCachedProducts() {
 }
 
 /** Panel keranjang (dipakai di sidebar desktop & sheet ponsel) */
-function CartPanel({ draft, setDraft, products, onSave }) {
+function CartPanel({ draft, setDraft, products, onSave, autoPrint, setAutoPrint }) {
   const [paid, setPaid] = useState('');
   const lines = Object.entries(draft.items)
     .map(([id, qty]) => ({ product: products.find((p) => p.id === Number(id)), qty }))
@@ -137,7 +140,11 @@ function CartPanel({ draft, setDraft, products, onSave }) {
             </button>
           )}
         </div>
-        <Button size="lg" className="w-full" disabled={!lines.length} onClick={() => onSave(() => setPaid(''))}>
+        <label className="flex items-center gap-2 text-sm text-stone-600">
+          <input type="checkbox" className="size-4 accent-brand-700" checked={autoPrint} onChange={(e) => setAutoPrint(e.target.checked)} />
+          <Printer className="size-4" /> Langsung cetak struk setelah simpan
+        </label>
+        <Button size="lg" className="w-full" disabled={!lines.length} onClick={() => onSave({ paid: paidNum, reset: () => setPaid('') })}>
           Simpan Transaksi
         </Button>
       </div>
@@ -161,6 +168,9 @@ export default function PosPage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [voiding, setVoiding] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [receiptTrx, setReceiptTrx] = useState(null);
+  const [autoPrint, setAutoPrint] = useAutoPrint();
+  const receiptStore = useReceiptStore();
 
   // Autosave draf keranjang
   useEffect(() => {
@@ -184,7 +194,7 @@ export default function PosPage() {
   const cartTotalOf = (items) => Object.entries(items).reduce((s, [id, q]) => s + (products.find((p) => p.id === Number(id))?.price || 0) * q, 0);
   const cartTotal = cartTotalOf(draft.items);
 
-  const onSave = async (resetPaid) => {
+  const onSave = async ({ paid = 0, reset } = {}) => {
     const items = Object.entries(draft.items)
       .filter(([id, qty]) => qty > 0 && products.some((p) => p.id === Number(id)))
       .map(([id, qty]) => ({ productId: Number(id), qty }));
@@ -193,15 +203,34 @@ export default function PosPage() {
     // Optimis: data sudah aman di antrean perangkat -> keranjang langsung dikosongkan
     // agar kasir bisa melayani pelanggan berikutnya tanpa menunggu server.
     const snapshot = draft;
+    const total = cartTotalOf(snapshot.items);
+    const paidAmount = draft.paymentMethod === 'TUNAI' && paid >= total ? paid : undefined;
+    const occurredAt = new Date().toISOString();
     const pending = save('transaction', {
       clientId: newClientId(),
       items,
       paymentMethod: draft.paymentMethod,
       note: draft.note.trim() || undefined,
-      occurredAt: new Date().toISOString(),
+      paidAmount,
+      occurredAt,
     });
+    // Data struk dari perangkat, supaya tetap bisa dicetak walau transaksi masih di antrean offline.
+    const localTrx = {
+      code: null,
+      occurredAt,
+      paymentMethod: draft.paymentMethod,
+      status: 'ACTIVE',
+      total,
+      paidAmount: paidAmount ?? null,
+      note: draft.note.trim(),
+      cashier: { name: user.name },
+      items: items.map(({ productId, qty }) => {
+        const p = products.find((x) => x.id === productId);
+        return { productId, productName: p.name, price: p.price, qty, subtotal: p.price * qty };
+      }),
+    };
     setDraft((d) => ({ ...EMPTY_DRAFT, paymentMethod: d.paymentMethod }));
-    resetPaid?.();
+    reset?.();
     setCartOpen(false);
     const toastId = toast.loading(`Menyimpan transaksi ${rupiah(cartTotalOf(snapshot.items))}…`);
 
@@ -210,11 +239,20 @@ export default function PosPage() {
     if (result.status === 'rejected') {
       setDraft(snapshot); // kembalikan pesanan agar bisa diperbaiki
       toast.error(errorMessage(result.error, 'Transaksi ditolak. Periksa kembali pesanan.'), { id: toastId });
-    } else if (result.status === 'saved') {
-      toast.success(`Transaksi tersimpan · ${rupiah(result.data.transaction.total)}`, { id: toastId });
-    } else {
-      toast.warning('Koneksi terputus. Transaksi disimpan di perangkat ini dan akan dikirim otomatis.', { id: toastId, duration: 6000 });
+      return;
     }
+    const receiptTrxNow = result.status === 'saved' ? { ...localTrx, ...result.data.transaction } : localTrx;
+    const printAction = { label: 'Cetak struk', onClick: () => setReceiptTrx(receiptTrxNow) };
+    if (result.status === 'saved') {
+      toast.success(`Transaksi tersimpan · ${rupiah(result.data.transaction.total)}`, {
+        id: toastId, duration: autoPrint ? 4000 : 10000, action: autoPrint ? undefined : printAction,
+      });
+    } else {
+      toast.warning('Koneksi terputus. Transaksi disimpan di perangkat ini dan akan dikirim otomatis.', {
+        id: toastId, duration: 10000, action: autoPrint ? undefined : printAction,
+      });
+    }
+    if (autoPrint) printReceipt(buildReceipt(receiptTrxNow, receiptStore));
   };
 
   const t = daily.data?.totals;
@@ -359,7 +397,7 @@ export default function PosPage() {
         <Card className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col p-4">
           <h2 className="mb-1 flex items-center gap-2 text-lg font-bold"><ShoppingBag className="size-5" /> Pesanan</h2>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <CartPanel draft={draft} setDraft={setDraft} products={products} onSave={onSave} />
+            <CartPanel draft={draft} setDraft={setDraft} products={products} onSave={onSave} autoPrint={autoPrint} setAutoPrint={setAutoPrint} />
           </div>
         </Card>
       </aside>
@@ -378,7 +416,7 @@ export default function PosPage() {
         </div>
       )}
       <Modal open={cartOpen} onClose={() => setCartOpen(false)} title="Pesanan">
-        <CartPanel draft={draft} setDraft={setDraft} products={products} onSave={onSave} />
+        <CartPanel draft={draft} setDraft={setDraft} products={products} onSave={onSave} autoPrint={autoPrint} setAutoPrint={setAutoPrint} />
       </Modal>
 
       <Modal open={Boolean(detail)} onClose={() => setDetail(null)} title={detail?.code || ''} size="sm">
@@ -393,9 +431,14 @@ export default function PosPage() {
             <div className="tabular flex justify-between border-t border-stone-200 pt-2 font-bold"><span>Total</span><span>{rupiah(detail.total)}</span></div>
             {detail.note && <p className="text-sm text-stone-600">Catatan: {detail.note}</p>}
             {detail.status === 'VOID' && <p className="text-sm text-red-600">Dibatalkan: {detail.voidReason}</p>}
+            <Button variant="secondary" icon={Printer} className="w-full" onClick={() => { setReceiptTrx(detail); setDetail(null); }}>
+              Cetak struk
+            </Button>
           </div>
         )}
       </Modal>
+
+      <ReceiptDialog key={receiptTrx?.code || receiptTrx?.occurredAt || 'none'} trx={receiptTrx} onClose={() => setReceiptTrx(null)} />
 
       <VoidDialog trx={voiding} onClose={() => setVoiding(null)} />
     </div>

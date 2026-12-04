@@ -46,6 +46,7 @@ Layanan Gen AI **hanya dipanggil dari backend**, tidak langsung dari frontend.
 | **Asisten via WhatsApp** | Pemilik | Webhook WhatsApp Cloud API: tanya angka penjualan/menu langsung dari HP, dibatasi hanya nomor pemilik. |
 | **Aplikasi terpasang (PWA)** | Kasir, Pemilik | Bisa dipasang ke layar utama HP/laptop dari browser (banner *Pasang aplikasi*; iPhone lewat Safari → *Tambahkan ke Layar Utama*). Tampilan tetap terbuka saat sinyal putus; data API tidak disimpan di cache. |
 | **Tema warna** | Kasir, Pemilik | Biru (warna logo, bawaan) atau Cokelat, dipilih per perangkat. |
+| **Cetak struk** | Kasir, Pemilik | Struk 58 mm untuk printer thermal Bluetooth (mis. RPP02N) lewat dialog cetak Android + aplikasi RawBT. Pratinjau bisa diberi nama pelanggan/nomor meja, opsi cetak otomatis, cetak ulang dari riwayat. Kepala & kaki struk diatur pemilik. Panduan: [`docs/PANDUAN-CETAK-STRUK.md`](docs/PANDUAN-CETAK-STRUK.md). |
 | **Kategori menu** | Pemilik (atur), Kasir (filter) | Pemilik menambah/mengubah kategori beserta warnanya langsung dari dropdown di form menu. Kategori tampil sebagai tag berwarna di daftar menu dan kartu kasir, juga jadi filter di halaman Penjualan. |
 
 ### Rumus keuangan

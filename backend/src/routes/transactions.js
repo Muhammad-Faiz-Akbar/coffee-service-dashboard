@@ -27,6 +27,7 @@ const createSchema = J.object({
     .label('Daftar pesanan'),
   paymentMethod: J.string().valid('TUNAI', 'QRIS', 'TRANSFER').default('TUNAI').label('Metode bayar'),
   note: J.string().trim().max(200).allow('', null).label('Catatan'),
+  paidAmount: J.number().integer().min(0).max(100_000_000).allow(null).label('Uang diterima'),
   occurredAt: J.date().iso().label('Waktu transaksi'),
 });
 
@@ -45,6 +46,7 @@ const serialize = (t) => ({
   occurredAt: t.occurredAt,
   paymentMethod: t.paymentMethod,
   total: t.total,
+  paidAmount: t.paidAmount ?? null,
   totalHpp: t.totalHpp,
   itemCount: t.itemCount,
   note: t.note,
@@ -69,7 +71,7 @@ router.post(
   '/',
   validate({ body: createSchema }),
   asyncHandler(async (req, res) => {
-    const { clientId, items, paymentMethod, note, occurredAt } = req.valid.body;
+    const { clientId, items, paymentMethod, note, occurredAt, paidAmount } = req.valid.body;
 
     // Autosave idempoten: clientId unik di DB. Kirim ulang dengan clientId sama -> data lama dikembalikan
     // (ditangani lewat error P2002 di bawah agar tidak menambah query di jalur normal).
@@ -108,8 +110,12 @@ router.post(
       total: lines.reduce((s, l) => s + l.subtotal, 0),
       totalHpp: lines.reduce((s, l) => s + l.hpp * l.qty, 0),
       itemCount: lines.reduce((s, l) => s + l.qty, 0),
+      // Uang diterima hanya bermakna untuk tunai dan bila tidak kurang dari total.
+      paidAmount: null,
       items: { create: lines },
     };
+
+    if (paymentMethod === 'TUNAI' && paidAmount != null && paidAmount >= data.total) data.paidAmount = paidAmount;
 
     let trx;
     for (let attempt = 0; attempt < 3; attempt += 1) {
