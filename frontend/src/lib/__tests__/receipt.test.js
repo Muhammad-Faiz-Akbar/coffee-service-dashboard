@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RECEIPT_WIDTH, SAMPLE_TRANSACTION, buildReceipt, center, twoCols, wrap } from '../receipt';
 import { receiptHtml } from '../printReceipt';
 
-const texts = (lines) => lines.map((l) => l.text);
+const texts = (lines) => lines.filter((l) => !l.logo).map((l) => l.text);
 
 describe('struk 58 mm', () => {
   it('tidak ada baris yang melebihi 32 karakter', () => {
@@ -13,7 +13,7 @@ describe('struk 58 mm', () => {
       total: 150000000,
       paidAmount: 200000000,
     };
-    const lines = buildReceipt(trx, { storeName: 'Coffee Service Cabang Banda Aceh Kota', address: 'Jl. Teuku Nyak Arief No. 123, Darussalam, Banda Aceh', footer: 'Terima kasih! Follow IG @coffeeservice untuk promo mingguan' }, { customer: 'Andi Saputra Wijaya Kusuma', table: '12' });
+    const lines = buildReceipt(trx, { storeName: 'Coffee Service Cabang Banda Aceh Kota', address: 'Jl. Teuku Nyak Arief No. 123, Darussalam, Banda Aceh', footer: 'Terima kasih! Follow IG @coffeeservice untuk promo mingguan' }, { customer: 'Andi Saputra Wijaya Kusuma' });
     for (const t of texts(lines)) expect(t.length).toBeLessThanOrEqual(RECEIPT_WIDTH);
   });
 
@@ -33,16 +33,34 @@ describe('struk 58 mm', () => {
   });
 
   it('isian kasir, status void, dan transaksi yang masih di antrean', () => {
-    const t = texts(buildReceipt({ ...SAMPLE_TRANSACTION, code: null, status: 'VOID' }, undefined, { customer: 'Andi', table: '5', note: 'Dibungkus' })).join('\n');
+    const t = texts(buildReceipt({ ...SAMPLE_TRANSACTION, code: null, status: 'VOID' }, undefined, { customer: 'Andi', note: 'Dibungkus' })).join('\n');
     expect(t).toContain('*** DIBATALKAN ***');
     expect(t).toMatch(/No\s+MENUNGGU SINKRON/);
     expect(t).toMatch(/Pelanggan\s+Andi/);
-    expect(t).toMatch(/Meja\s+5/);
     expect(t).toContain('Catatan: Dibungkus');
   });
 
-  it('nama kasir bisa disembunyikan lewat pengaturan', () => {
-    expect(texts(buildReceipt(SAMPLE_TRANSACTION, { showCashier: false })).join('\n')).not.toContain('Kasir');
+  it('tidak ada baris Kasir maupun Meja', () => {
+    const t = texts(buildReceipt(SAMPLE_TRANSACTION, undefined, { customer: 'Andi', table: '5' })).join('\n');
+    expect(t).not.toMatch(/^Kasir/m);
+    expect(t).not.toMatch(/^Meja/m);
+  });
+
+  it('logo di paling atas; nama toko jadi teks hanya bila logo dimatikan', () => {
+    const withLogo = buildReceipt(SAMPLE_TRANSACTION);
+    expect(withLogo[0]).toEqual({ logo: '/receipt-logo.png' });
+    expect(texts(withLogo).join('\n')).not.toContain('COFFEE SERVICE');
+    expect(receiptHtml(withLogo)).toContain('<img class="receipt-logo" src="/receipt-logo.png"');
+
+    const custom = 'data:image/png;base64,iVBORw0KGgo=';
+    expect(buildReceipt(SAMPLE_TRANSACTION, { logo: custom })[0]).toEqual({ logo: custom });
+    // sumber gambar selain logo bawaan / PNG data URL ditolak
+    expect(receiptHtml([{ logo: '" onerror="alert(1)' }])).toContain('src="/receipt-logo.png"');
+    expect(receiptHtml([{ logo: 'https://contoh.com/x.png' }])).toContain('src="/receipt-logo.png"');
+
+    const noLogo = buildReceipt(SAMPLE_TRANSACTION, { showLogo: false });
+    expect(noLogo.some((l) => l.logo)).toBe(false);
+    expect(texts(noLogo).join('\n')).toContain('COFFEE SERVICE');
   });
 
   it('helper tata letak', () => {

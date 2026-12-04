@@ -36,8 +36,14 @@ Lakukan di **HP yang dipakai kasir**.
 
 ### 4. Atur isi struk (pemilik, sekali saja)
 1. Login sebagai **pemilik**, lalu buka menu **Pengaturan Struk**.
-2. Isi **Nama toko**, **Alamat**, **Kontak** (mis. WhatsApp atau IG), dan **Teks bawah**.
-3. Pilih apakah **nama kasir** ikut tercetak.
+2. Isi **Alamat**, **Kontak** (mis. WhatsApp atau IG), dan **Teks bawah**.
+3. Atur **Logo struk**. Logo Coffee Service tercetak di atas struk, sekitar 2 × 2 cm.
+   - **Ganti logo:** pilih gambar (JPG, PNG, atau WebP). Logo otomatis diubah menjadi hitam-putih, karena printer thermal hanya mencetak hitam, dan tepi kosongnya dipotong.
+   - **Ketebalan hitam:** geser ke kanan bila logo terlalu tipis atau pudar, ke kiri bila terlalu gelap atau menggumpal.
+   - **Pakai logo bawaan:** kembali ke logo Coffee Service.
+   - Hilangkan centang **Cetak logo** untuk mencetak **Nama toko** sebagai teks.
+
+   Logo paling bagus memakai latar putih atau transparan.
 4. Tekan **Simpan pengaturan**. Pengaturan ini berlaku untuk semua HP kasir.
 5. Tekan **Cetak uji**. Di dialog cetak, pilih printer **RawBT**, lalu tekan tombol cetak. Struk contoh harus keluar dari RPP02N.
 
@@ -54,7 +60,6 @@ Bila struk contoh keluar rapi, persiapan selesai.
 4. Di notifikasi *"Transaksi tersimpan"*, tekan **Cetak struk**. Notifikasi tampil ±10 detik.
 5. Pratinjau struk muncul dan sudah terisi otomatis. Bila perlu, tambahkan:
    - **Nama pelanggan**
-   - **Nomor meja**
    - **Catatan tambahan** (mis. "Pesanan dibungkus")
 
    Isian ini hanya untuk struk dan tidak mengubah data transaksi.
@@ -74,15 +79,13 @@ Pilihan ini tersimpan **per HP**. Hilangkan centang bila ingin kembali ke cara b
 ## C. Isi struk
 
 ```
-         COFFEE SERVICE
+         [ LOGO COFFEE SERVICE ]
            Banda Aceh
        IG @coffeeservice
 --------------------------------
 No             TRX-261204-3B9055
 Waktu           04/12/2026 21:34
-Kasir                    Kasir 1
 Pelanggan                   Andi
-Meja                           5
 --------------------------------
 Ice Sanger Cees
   2 x 18.000              36.000

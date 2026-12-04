@@ -109,6 +109,15 @@ body {
   line-height: 1.35;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
+.receipt-preview .receipt-logo {
+  display: block;
+  /* skala sama dengan versi cetak: 32ch = 48 mm */
+  max-width: calc(32ch * 28 / 48);
+  max-height: calc(32ch * 18 / 48);
+  width: auto;
+  height: auto;
+  margin: 0 auto 6px;
+}
 
 /* Versi cetak: area cetak 48 mm, 32 karakter per baris */
 #receipt-print-root { display: none; }
@@ -118,6 +127,15 @@ body {
   padding: 1mm 0 4mm;
   font-size: 2.45mm;
   line-height: 1.3;
+}
+/* Logo seukuran struk pada umumnya: paling lebar 28 mm, paling tinggi 18 mm */
+#receipt-print-root .receipt-logo {
+  display: block;
+  max-width: 28mm;
+  max-height: 18mm;
+  width: auto;
+  height: auto;
+  margin: 0 auto 1.5mm;
 }
 #receipt-print-root.receipt-measure {
   display: block;

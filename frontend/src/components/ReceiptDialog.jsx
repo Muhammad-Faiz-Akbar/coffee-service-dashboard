@@ -21,7 +21,7 @@ export function useReceiptStore() {
 export default function ReceiptDialog({ trx, onClose }) {
   const { isOwner } = useAuth();
   const store = useReceiptStore();
-  const [extra, setExtra] = useState({ customer: '', table: '', note: '' });
+  const [extra, setExtra] = useState({ customer: '', note: '' });
   if (!trx) return null;
   const lines = buildReceipt(trx, store, extra);
   const set = (k) => (e) => setExtra((x) => ({ ...x, [k]: e.target.value }));
@@ -33,9 +33,6 @@ export default function ReceiptDialog({ trx, onClose }) {
           <p className="text-sm text-stone-600">Struk sudah terisi otomatis. Tambahkan isian bila perlu, lalu cetak.</p>
           <Field label="Nama pelanggan (opsional)">
             <input className="input" value={extra.customer} onChange={set('customer')} maxLength={24} placeholder="mis. Andi" />
-          </Field>
-          <Field label="Nomor meja (opsional)">
-            <input className="input" value={extra.table} onChange={set('table')} maxLength={10} placeholder="mis. 5" />
           </Field>
           <Field label="Catatan tambahan (opsional)">
             <input className="input" value={extra.note} onChange={set('note')} maxLength={80} placeholder="mis. Pesanan dibungkus" />

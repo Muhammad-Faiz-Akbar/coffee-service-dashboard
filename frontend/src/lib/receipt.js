@@ -6,12 +6,20 @@ import { fmtTime, toKey } from './dates';
 
 export const RECEIPT_WIDTH = 32;
 
+/** Logo bawaan: hitam-putih untuk printer thermal (dari logo asli Coffee Service). */
+export const RECEIPT_LOGO_URL = '/receipt-logo.png';
+
+/** Hanya logo bawaan atau PNG unggahan pemilik yang boleh dipakai sebagai sumber gambar. */
+const SAFE_LOGO = /^(\/receipt-logo\.png|data:image\/png;base64,[A-Za-z0-9+/]+={0,2})$/;
+export const logoSrc = (logo) => (logo && SAFE_LOGO.test(logo) ? logo : RECEIPT_LOGO_URL);
+
 export const RECEIPT_DEFAULTS = Object.freeze({
   storeName: 'Coffee Service',
   address: 'Banda Aceh',
   phone: '',
   footer: 'Terima kasih sudah mampir!',
-  showCashier: true,
+  showLogo: true,
+  logo: null, // data URL PNG unggahan pemilik; null = logo bawaan
 });
 
 const rp = (n) => `Rp${num(n)}`;
@@ -79,8 +87,8 @@ export const SAMPLE_TRANSACTION = Object.freeze({
  * Susun struk.
  * @param {object} trx      transaksi (bentuk sama dengan respons API /transactions)
  * @param {object} store    pengaturan struk (nama toko, alamat, kontak, teks bawah)
- * @param {object} extra    isian kasir di pratinjau: customer, table, note
- * @returns {{text: string, bold?: boolean}[]}
+ * @param {object} extra    isian kasir di pratinjau: customer, note
+ * @returns {{text?: string, bold?: boolean, logo?: string}[]}
  */
 export function buildReceipt(trx, store = RECEIPT_DEFAULTS, extra = {}) {
   const s = { ...RECEIPT_DEFAULTS, ...store };
@@ -88,16 +96,16 @@ export function buildReceipt(trx, store = RECEIPT_DEFAULTS, extra = {}) {
   const push = (text, opts = {}) => out.push({ text, ...opts });
 
   if (trx.status === 'VOID') push(center('*** DIBATALKAN ***'), { bold: true });
-  wrap(s.storeName.toUpperCase()).forEach((l) => push(center(l), { bold: true }));
+  // Logo sudah memuat nama toko; tanpa logo, nama toko dicetak sebagai teks.
+  if (s.showLogo) out.push({ logo: logoSrc(s.logo) });
+  else wrap(s.storeName.toUpperCase()).forEach((l) => push(center(l), { bold: true }));
   wrap(s.address).forEach((l) => push(center(l)));
   if (clean(s.phone)) wrap(s.phone).forEach((l) => push(center(l)));
   push(DIVIDER);
 
   push(twoCols('No', trx.code || 'MENUNGGU SINKRON'));
   push(twoCols('Waktu', fmtDateTime(trx.occurredAt || new Date())));
-  if (s.showCashier && trx.cashier?.name) push(twoCols('Kasir', trx.cashier.name));
   if (clean(extra.customer)) push(twoCols('Pelanggan', clean(extra.customer)));
-  if (clean(extra.table)) push(twoCols('Meja', clean(extra.table)));
   push(DIVIDER);
 
   for (const it of trx.items || []) {
