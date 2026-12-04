@@ -163,13 +163,47 @@ Sekalian rapikan yang lain di project yang sama:
 
 ## 6. Langkah 5: redeploy berurutan
 
-Env var hanya berlaku setelah deployment baru. Karena ketiga project saling menunjuk, urutannya penting:
+### Kenapa harus redeploy sama sekali?
+
+Di Vercel **tidak ada tombol "restart"**. Environment variable disuntikkan saat build/deploy, bukan dibaca ulang oleh deployment yang sedang jalan. Jadi:
+
+- Mengubah env var di dashboard **tidak** mengubah apa pun sampai ada deployment baru.
+- **Redeploy** artinya build ulang dari commit yang sama dengan env var terbaru. Tidak perlu mengubah kode.
+- Untuk `VITE_*`, nilainya **dibekukan ke dalam file JS** saat build. Jadi wajib build ulang — bukan sekadar "restart".
+
+Itulah sebabnya tabel di bawah bisa terlihat seperti "setiap perubahan harus redeploy". Sebenarnya yang dimaksud: **setiap perubahan env butuh satu deployment baru**, dan urutannya mengikuti ketergantungan.
+
+### Kapan urutan 5 langkah ini perlu, dan kapan tidak
+
+Tabel 5 langkah hanya perlu kalau **URL antar-project berubah**. Bandingkan dua kasus:
+
+| Situasi | URL berubah? | Yang perlu dilakukan |
+|---|---|---|
+| **Transfer dengan nama project sama** (Claim Deployments) — domain ikut pindah | Tidak | Cukup redeploy project yang env var-nya berubah (biasanya hanya backend), plus ai-service kalau kodenya baru |
+| **Buat ulang project dengan nama berbeda** — domain baru | Ya | Ikuti 5 langkah berurutan |
+| **Domain pendek hilang setelah transfer** | Ya | Ikuti 5 langkah berurutan |
+
+Cara memastikannya: buka tiap project → **Settings → Domains**. Kalau `coffee-service-dashboard.vercel.app` (dst.) masih sama seperti sebelumnya, berarti URL tidak berubah dan langkah 3–5 bisa dilewati.
+
+### Kalau URL tidak berubah (kasus paling umum)
+
+1. **ai-service** → isi `GEMINI_API_KEY`, `EMBEDDING_PROVIDER` → Redeploy
+2. **backend** → isi `DATABASE_URL`, `DIRECT_URL` → Redeploy
+3. **frontend** → hanya kalau mau menambah `VITE_REALTIME=polling` → Redeploy
+
+Selesai. `AI_SERVICE_URL`, `VITE_API_URL`, dan `CORS_ORIGIN` tidak perlu disentuh karena nilainya masih sama.
+
+### Kalau URL berubah
+
+Urutannya penting karena tiap project butuh URL project lain:
 
 1. **ai-service** dulu (tidak bergantung project lain) → catat URL-nya
 2. **backend** (`AI_SERVICE_URL` harus sudah menunjuk ai-service) → catat URL-nya
-3. **frontend** (`VITE_API_URL` menunjuk backend) — nilai ini **dibekukan saat build**, jadi wajib redeploy setelah env diisi
+3. **frontend** (`VITE_API_URL` menunjuk backend) — **wajib build ulang**
 4. Kembali ke **backend** → set `CORS_ORIGIN` = URL frontend → redeploy
 5. Kembali ke **ai-service** → set `CORS_ORIGIN` = URL backend → redeploy (kebersihan konfigurasi; backend→AI adalah server-to-server sehingga CORS tidak memblokir)
+
+Langkah 4–5 disebut "(lagi)" karena itu **pass kedua** pada project yang sama, setelah URL frontend/backend diketahui. Bukan project berbeda.
 
 ### Tabel env var lengkap
 
