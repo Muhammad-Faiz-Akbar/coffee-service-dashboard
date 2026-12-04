@@ -173,6 +173,8 @@ Realtime: client Socket.IO terhubung ke URL backend dengan `auth: { token }`. Se
 **Guardrail chatbot:** `ai-service/tests/test_api.py` menguji 10 pertanyaan di luar konteks (politik, cuaca, coding, bola, film, zodiak, bitcoin, terjemahan, puisi, geografi). Kesepuluhnya ditolak dengan sopan. ✅
 
 **Kontrak API lengkap** (endpoint, format request/response, kode error, webhook WhatsApp): [`docs/api-contract.md`](docs/api-contract.md).
+**Pindah deployment ke akun Vercel lain** (mis. serah terima ke UMKM): [`docs/DEPLOY-MIGRATION.md`](docs/DEPLOY-MIGRATION.md).
+**Cek kesehatan deployment** setelah deploy/migrasi: `./scripts/verify-deployment.sh <fe-url> <be-url> <ai-url>`.
 
 ---
 

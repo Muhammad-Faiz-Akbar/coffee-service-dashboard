@@ -189,6 +189,7 @@ Kalau hanya mengandalkan model, pertanyaan seperti "siapa presiden" bisa lolos s
 | Item | Kenapa belum | Perkiraan usaha |
 |---|---|---|
 | Deploy ai-service + `GEMINI_API_KEY` | butuh akses dashboard Vercel | 15 menit |
+| Pindah project ke akun Vercel UMKM | butuh token dari pemilik akun lama | 30 menit — panduan: `docs/DEPLOY-MIGRATION.md` |
 | Nomor WhatsApp Meta | butuh akun Meta + nomor uji | 1–2 jam (kebanyakan verifikasi) |
 | Data demo sampai hari ini | data dummy berhenti 12 Nov | 1 jam |
 | Index embedding Gemini | butuh API key dulu | 10 menit setelah key ada |
