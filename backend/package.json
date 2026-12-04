@@ -21,7 +21,8 @@
     "db:report": "node --env-file-if-exists=.env scripts/db-report.mjs",
     "db:diagnose": "node --env-file-if-exists=.env scripts/diagnose-db.mjs",
     "user:create-owner": "node --env-file-if-exists=.env scripts/create-owner.mjs",
-    "db:which": "node --env-file-if-exists=.env scripts/lib/db-guard.mjs"
+    "db:which": "node --env-file-if-exists=.env scripts/lib/db-guard.mjs",
+    "menu:sync-receipts": "node --env-file-if-exists=.env scripts/sync-menu-from-receipts.mjs"
   },
   "engines": {
     "node": ">=22.9"
