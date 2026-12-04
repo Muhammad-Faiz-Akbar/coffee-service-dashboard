@@ -2,7 +2,7 @@ import { Suspense, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import {
   BarChart3, Bot, CalendarDays, CloudOff, Coffee, FileSpreadsheet, LayoutDashboard, LogOut, Menu as MenuIcon,
-  Receipt, RefreshCw, ShoppingBag, Users, Wallet, Wifi, X,
+  Receipt, RefreshCw, ShoppingBag, Users, Wallet, Wifi, X, Printer,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSync } from '../context/SyncContext';
@@ -43,6 +43,7 @@ const OWNER_NAV = [
   { to: '/transaksi', label: 'Riwayat Transaksi', short: 'Transaksi', icon: Receipt },
   { to: '/export', label: 'Export Data', short: 'Export', icon: FileSpreadsheet },
   { to: '/produk', label: 'Menu & Harga', short: 'Menu', icon: Coffee },
+  { to: '/struk', label: 'Pengaturan Struk', short: 'Struk', icon: Printer },
   { to: '/pengguna', label: 'Pengguna', icon: Users },
   { to: '/asisten', label: 'Asisten AI', icon: Bot },
 ];

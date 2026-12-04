@@ -99,6 +99,7 @@ model Transaction {
   cashierId     Int
   paymentMethod PaymentMethod     @default(TUNAI)
   total         Int
+  paidAmount    Int? // uang diterima (tunai), untuk kembalian di struk
   totalHpp      Int
   itemCount     Int
   note          String?
@@ -160,4 +161,11 @@ model AiLog {
   createdAt  DateTime @default(now())
 
   @@index([type, createdAt])
+}
+
+// Pengaturan toko sederhana (kunci -> JSON), mis. "receipt" untuk kepala & kaki struk.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
 }

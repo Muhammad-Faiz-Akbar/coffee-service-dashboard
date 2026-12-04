@@ -132,6 +132,15 @@ Token berlaku 7 hari (`JWT_EXPIRES_IN`). Payload: `{ id, role }` dengan `role` =
 
 **`paymentMethod`:** enum huruf besar — `TUNAI`, `QRIS`, `TRANSFER`.
 
+### 3.3a Pengaturan struk
+
+| Metode | Path | Akses | Catatan |
+|---|---|---|---|
+| GET | `/settings/receipt` | semua (login) | `{storeName, address, phone, footer, showCashier}`; nilai bawaan bila belum pernah diatur |
+| PUT | `/settings/receipt` | OWNER | body lengkap; `storeName` 2–32 karakter (muat di kertas 58 mm) |
+
+`POST /transactions` menerima `paidAmount` (opsional, uang diterima). Nilainya hanya disimpan bila metode **TUNAI** dan tidak kurang dari total; selain itu `null`. Semua respons transaksi memuat `paidAmount` supaya kembalian tampil saat struk dicetak ulang.
+
 ### 3.4 Kas (pemasukan/pengeluaran lain)
 
 | Metode | Path | Akses | Body |
@@ -244,6 +253,7 @@ Perilaku POST:
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| 1.4 | 2026-12-06 | Cetak struk: `/settings/receipt`, `paidAmount` pada transaksi |
 | 1.3 | 2026-12-05 | Kategori menu diatur pemilik (`/categories`, nama + warna); produk memakai `categoryId` |
 | 1.2 | 2026-12-04 | Foto menu (`GET/POST/DELETE /products/:id/image`), `hasImage` di daftar produk, koreksi catatan `hpp` |
 | 1.1 | 2026-12-03 | RAG, sentimen, intent 6 kelas, webhook WhatsApp |

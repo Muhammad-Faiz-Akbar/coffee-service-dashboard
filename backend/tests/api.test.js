@@ -70,6 +70,7 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     await prisma.aiLog.deleteMany({ where: { userId: { in: [owner.id, kasir.id] } } });
     await prisma.product.deleteMany({ where: { name: { in: ['Test Kopi', 'Test Menu Baru'] } } });
     await prisma.category.deleteMany({ where: { name: { startsWith: 'test-', mode: 'insensitive' } } });
+    await prisma.setting.deleteMany({ where: { key: 'receipt' } });
     // pakai id, bukan username: tes ubah-username bisa meninggalkan nama lain bila gagal di tengah
     await prisma.user.deleteMany({ where: { id: { in: [owner.id, kasir.id] } } });
     await prisma.$disconnect();
@@ -240,6 +241,40 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     expect((await request(app).post('/api/v1/categories').set(auth(kasir)).send({ name: 'test-Kasir', color: '#000000' })).status).toBe(403);
     expect((await request(app).put(`/api/v1/categories/${kopi.id}`).set(auth(kasir)).send({ name: 'test-Kopi', color: '#000000' })).status).toBe(403);
     expect((await request(app).delete(`/api/v1/categories/${kopi.id}`).set(auth(kasir))).status).toBe(403);
+  });
+
+  it('struk: uang diterima disimpan untuk tunai, diabaikan untuk non-tunai atau bila kurang', async () => {
+    const tunai = await request(app).post('/api/v1/transactions').set(auth(kasir))
+      .send({ clientId: 'test-paid-0001', items: [{ productId: product.id, qty: 1 }], paymentMethod: 'TUNAI', paidAmount: 20000 });
+    expect(tunai.status).toBe(201);
+    expect(tunai.body.data.transaction.paidAmount).toBe(20000);
+
+    const qris = await request(app).post('/api/v1/transactions').set(auth(kasir))
+      .send({ clientId: 'test-paid-0002', items: [{ productId: product.id, qty: 1 }], paymentMethod: 'QRIS', paidAmount: 20000 });
+    expect(qris.body.data.transaction.paidAmount).toBeNull();
+
+    const kurang = await request(app).post('/api/v1/transactions').set(auth(kasir))
+      .send({ clientId: 'test-paid-0003', items: [{ productId: product.id, qty: 1 }], paymentMethod: 'TUNAI', paidAmount: 5000 });
+    expect(kurang.body.data.transaction.paidAmount).toBeNull();
+
+    const list = await request(app).get(`/api/v1/transactions?from=${today}&to=${today}&q=`).set(auth(owner));
+    expect(list.body.data.transactions.find((t) => t.id === tunai.body.data.transaction.id).paidAmount).toBe(20000);
+  });
+
+  it('pengaturan struk: bawaan terisi, pemilik bisa ubah, kasir hanya baca', async () => {
+    await prisma.setting.deleteMany({ where: { key: 'receipt' } });
+    const awal = await request(app).get('/api/v1/settings/receipt').set(auth(kasir));
+    expect(awal.status).toBe(200);
+    expect(awal.body.data.receipt.storeName).toBe('Coffee Service');
+
+    const ubah = await request(app).put('/api/v1/settings/receipt').set(auth(owner))
+      .send({ storeName: 'Coffee Service Cees', address: 'Jl. Contoh No. 1', phone: '', footer: 'Sampai jumpa!', showCashier: false });
+    expect(ubah.status).toBe(200);
+    const baca = await request(app).get('/api/v1/settings/receipt').set(auth(kasir));
+    expect(baca.body.data.receipt).toMatchObject({ storeName: 'Coffee Service Cees', footer: 'Sampai jumpa!', showCashier: false });
+
+    expect((await request(app).put('/api/v1/settings/receipt').set(auth(kasir)).send({ storeName: 'X Toko' })).status).toBe(403);
+    expect((await request(app).put('/api/v1/settings/receipt').set(auth(owner)).send({ storeName: '' })).status).toBe(422);
   });
 
   it('kategori kosong bisa dihapus', async () => {

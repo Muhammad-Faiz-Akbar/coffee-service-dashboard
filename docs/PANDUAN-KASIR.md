@@ -50,6 +50,10 @@ Contoh: total Rp 36.000, pelanggan memberi Rp 50.000 → layar menampilkan **Kem
 
 ⚠️ Periksa angka kembalian sebelum menyerahkan uang.
 
+### Mencetak struk
+
+Setelah **Simpan Transaksi**, tekan **Cetak struk** di tulisan "Transaksi tersimpan", lalu **Cetak**. Persiapan printer Bluetooth (sekali saja) dan cara lengkapnya ada di **`docs/PANDUAN-CETAK-STRUK.md`**.
+
 ---
 
 ## Kalau internet mati atau lemot

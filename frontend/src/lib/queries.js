@@ -43,3 +43,20 @@ export const useCategories = () =>
     queryFn: () => get('/categories').then((d) => d.categories),
     staleTime: 5 * 60_000,
   });
+
+// Pengaturan struk ikut disimpan di perangkat agar struk tetap bisa dicetak saat offline.
+const RECEIPT_CACHE = 'cs_receipt_settings_v1';
+const cachedReceipt = () => {
+  try { return JSON.parse(localStorage.getItem(RECEIPT_CACHE) || 'null') || undefined; } catch { return undefined; }
+};
+
+export const useReceiptSettings = () =>
+  useQuery({
+    queryKey: ['settings', 'receipt'],
+    queryFn: () => get('/settings/receipt').then((d) => {
+      try { localStorage.setItem(RECEIPT_CACHE, JSON.stringify(d.receipt)); } catch { /* abaikan */ }
+      return d.receipt;
+    }),
+    placeholderData: cachedReceipt,
+    staleTime: 10 * 60_000,
+  });
