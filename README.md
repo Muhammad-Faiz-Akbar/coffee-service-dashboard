@@ -40,8 +40,10 @@ Layanan Gen AI **hanya dipanggil dari backend**, tidak langsung dari frontend.
 | **Export** | Pemilik | Rentang tanggal bebas. Format `.xlsx` (multi-sheet: Ringkasan, Rekap Harian, 5 Harian, Mingguan, Bulanan, Per Menu, Detail Transaksi, Kas) atau `.csv`. |
 | **Riwayat & Pembatalan** | Pemilik (kasir: transaksi miliknya, hari yang sama) | Transaksi tidak dihapus permanen. Status diubah menjadi *Dibatalkan* dengan alasan (jejak audit). |
 | **Menu & Harga (HPP)** | Pemilik | Snapshot harga disimpan per transaksi, jadi perubahan harga tidak mengubah laporan lama. |
-| **Insight AI & Prediksi 7 hari** | Pemilik | Gemini dengan fallback template bila kuota habis atau API key kosong. |
-| **Asisten AI** | Pemilik | Intent classifier dengan 5 intent dan guardrail untuk pertanyaan di luar konteks. Riwayat chat tersimpan di DB. |
+| **Insight AI & Prediksi 7 hari** | Pemilik | Gemini dengan fallback template bila kuota habis atau API key kosong. Saran disusun dengan konteks RAG (definisi HPP, biaya tetap, BEP). |
+| **Asisten AI + RAG** | Pemilik | Intent classifier **terlatih** (6 intent, macro F1 0,94 pada data uji) + retrieval 28 chunk pengetahuan (FAISS) + guardrail. Jawaban menampilkan sumber & label sentimen. |
+| **Sentimen keluhan** | Pemilik | Keluhan pelanggan ditandai positif/negatif (model 2 kelas, macro F1 0,92) agar bisa diprioritaskan. |
+| **Asisten via WhatsApp** | Pemilik | Webhook WhatsApp Cloud API: tanya angka penjualan/menu langsung dari HP, dibatasi hanya nomor pemilik. |
 
 ### Rumus keuangan
 - **Total pemasukan** = penjualan menu + pemasukan lain
@@ -158,13 +160,19 @@ Realtime: client Socket.IO terhubung ke URL backend dengan `auth: { token }`. Se
 |---|---|---|
 | `POST /predict-sales` | `{history:[{date,sales,cups,transactions}], horizon}` | `{predictions:[{date,sales,cups}], summary, model_name, metrics, is_fallback}` |
 | `POST /generate-insight` | ringkasan periode (totals, change_pct, top_products, …) | `{insight, recommendations[], model, is_fallback}` |
-| `POST /chat` | `{message, context}` | `{intent, confidence, reply, escalate, model, is_fallback}` |
+| `POST /chat` | `{message, context}` | `{intent, confidence, reply, escalate, model, is_fallback, sources, sentiment}` |
+| `POST /analyze-sentiment` | `{text}` | `{label, confidence, probabilities, model, is_fallback}` |
+| `POST /rag/search` | `{query, top_k}` | `{provider, results:[{id,title,score}]}` |
+| `GET /kb/stats` · `GET /models` | – | status index RAG · metrik model |
 
-**Mengganti model (tim AI/DS):**
-- **Forecasting:** buat `ai-service/models/custom_forecaster.py` berisi fungsi `predict(history, horizon)`, plus `MODEL_NAME` dan `METRICS` (misalnya hasil komparasi XGBoost vs Random Forest dengan MAE/RMSE/R²). File ini otomatis dipakai. Jika error, service kembali ke baseline.
-- **Intent:** ganti fungsi `classify()` di `app/intent.py` dengan model terlatih. Kembalikan `(intent, confidence)` dengan salah satu intent: `tanya_penjualan`, `tanya_produk`, `minta_saran`, `keluhan`, `di_luar_konteks`.
+**Mengganti / melatih ulang model (tim AI/DS):**
+- **Forecasting:** buat `ai-service/models/custom_forecaster.py` berisi fungsi `predict(history, horizon)`, plus `MODEL_NAME` dan `METRICS`. File ini otomatis dipakai; jika error, service kembali ke baseline.
+- **Intent & sentimen:** tambah contoh di `ai-service/training/data/*.jsonl`, lalu jalankan `python -m training.train_text_models`. Bobot diekspor ke `models/*.json` (dipakai dengan numpy, tanpa scikit-learn saat serving).
+- **RAG:** ubah `ai-service/data/kb/knowledge.json`, lalu `python -m training.build_kb_index` untuk membangun ulang index FAISS.
 
 **Guardrail chatbot:** `ai-service/tests/test_api.py` menguji 10 pertanyaan di luar konteks (politik, cuaca, coding, bola, film, zodiak, bitcoin, terjemahan, puisi, geografi). Kesepuluhnya ditolak dengan sopan. ✅
+
+**Kontrak API lengkap** (endpoint, format request/response, kode error, webhook WhatsApp): [`docs/api-contract.md`](docs/api-contract.md).
 
 ---
 

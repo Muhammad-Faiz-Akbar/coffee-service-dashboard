@@ -7,11 +7,18 @@ dist/
 
 # Python
 .venv/
+.venv-*/
+venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
 
 # Model buatan tim (simpan di storage terpisah bila besar)
 ai-service/models/*.pkl
 .env.vercel
 .env.*.local
+
+# Dokumen internal & data mentah UMKM — jangan masuk repo publik
+# (Project Plan, checklist, dan Excel keuangan asli milik Coffee Service)
+konteks/

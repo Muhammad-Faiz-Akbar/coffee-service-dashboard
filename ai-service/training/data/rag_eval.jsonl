@@ -1,0 +1,30 @@
+{"query": "berapa harga es sanger cees", "expected": "menu-kopi"}
+{"query": "jam berapa paling ramai", "expected": "jam-operasional"}
+{"query": "menu apa yang paling laris", "expected": "menu-terlaris"}
+{"query": "berapa biaya sewa dan gaji barista", "expected": "biaya-tetap"}
+{"query": "apa itu hpp", "expected": "definisi-hpp"}
+{"query": "bagaimana cara membatalkan transaksi", "expected": "void-transaksi"}
+{"query": "bisa ekspor data ke excel", "expected": "export-data"}
+{"query": "siapa saja yang boleh lihat hpp", "expected": "hak-akses"}
+{"query": "berapa cup minimal supaya balik modal", "expected": "bep"}
+{"query": "menu mana yang tidak laku", "expected": "menu-margin-rendah"}
+{"query": "apa bedanya saldo bersih dan laba kotor", "expected": "definisi-laba"}
+{"query": "akun instagram coffee service apa", "expected": "kontak"}
+{"query": "kalau internet mati apakah transaksi hilang", "expected": "offline"}
+{"query": "data dummy di aplikasi itu apa", "expected": "data-dummy"}
+{"query": "saran promo untuk jam sepi", "expected": "promo"}
+{"query": "menu non kopi apa saja", "expected": "menu-nonkopi"}
+{"query": "cara menambah akun kasir baru", "expected": "kelola-pengguna"}
+{"query": "berapa omzet per hari bulan september", "expected": "tren-penjualan"}
+{"query": "menu dengan margin paling tinggi", "expected": "menu-margin-tinggi"}
+{"query": "apa yang bisa ditanyakan ke asisten ai", "expected": "asisten-ai"}
+{"query": "kapan saya bisa datang beli kopi", "expected": "jam-operasional"}
+{"query": "uang yang keluar tiap bulan buat apa aja", "expected": "biaya-tetap"}
+{"query": "kalau listrik mati transaksi saya aman gak", "expected": "offline"}
+{"query": "berapa minimal jualan biar gak rugi", "expected": "bep"}
+{"query": "bisa unduh laporan buat arsip", "expected": "export-data"}
+{"query": "kopi apa yang paling nguntungin", "expected": "menu-margin-tinggi"}
+{"query": "bedanya pemilik sama kasir apa", "expected": "hak-akses"}
+{"query": "ada gak promo buat mahasiswa", "expected": "promo"}
+{"query": "saya lupa sandi akun", "expected": "kelola-pengguna"}
+{"query": "mau pesan banyak buat acara kantor", "expected": "pemesanan-besar"}

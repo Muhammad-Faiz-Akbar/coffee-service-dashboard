@@ -1,0 +1,86 @@
+{
+  "description": "Klasifikasi sentimen ulasan pelanggan (2 kelas)",
+  "trained_at": "2026-12-04T00:40:54Z",
+  "n_train": 98,
+  "n_test": 38,
+  "train_file": "training/data/sentiment_train.jsonl",
+  "test_file": "training/data/sentiment_test.jsonl",
+  "n_features": 677,
+  "class_counts": {
+    "negatif": 50,
+    "positif": 48
+  },
+  "imbalance_ratio": 1.04,
+  "augmentation": {
+    "baseline_f1": 0.8,
+    "augmented_f1": 0.8,
+    "delta": 0.0
+  },
+  "cv_scores": {
+    "0.5": 0.7741,
+    "1.0": 0.7741,
+    "2.0": 0.7781,
+    "4.0": 0.7781,
+    "8.0": 0.7821
+  },
+  "cv_std": {
+    "0.5": 0.0723,
+    "1.0": 0.0723,
+    "2.0": 0.0626,
+    "4.0": 0.0652,
+    "8.0": 0.0635
+  },
+  "best_C": 8.0,
+  "metrics": {
+    "accuracy": 0.9211,
+    "macro_f1": 0.9206,
+    "weighted_f1": 0.9212,
+    "per_class": {
+      "negatif": {
+        "precision": 0.95,
+        "recall": 0.9047619047619048,
+        "f1-score": 0.926829268292683,
+        "support": 21.0
+      },
+      "positif": {
+        "precision": 0.8888888888888888,
+        "recall": 0.9411764705882353,
+        "f1-score": 0.9142857142857143,
+        "support": 17.0
+      },
+      "accuracy": 0.9210526315789473,
+      "macro avg": {
+        "precision": 0.9194444444444444,
+        "recall": 0.9229691876750701,
+        "f1-score": 0.9205574912891986,
+        "support": 38.0
+      },
+      "weighted avg": {
+        "precision": 0.9226608187134503,
+        "recall": 0.9210526315789473,
+        "f1-score": 0.9212176783421969,
+        "support": 38.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        19,
+        2
+      ],
+      [
+        1,
+        16
+      ]
+    ],
+    "confusion_labels": [
+      "negatif",
+      "positif"
+    ],
+    "n_test": 38
+  },
+  "parity": {
+    "samples": 38,
+    "agree": 38,
+    "match_rate": 1.0
+  }
+}

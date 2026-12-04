@@ -1,0 +1,158 @@
+{
+  "description": "Klasifikasi intent chat (5 kelas)",
+  "trained_at": "2026-12-04T00:40:53Z",
+  "n_train": 235,
+  "n_test": 78,
+  "train_file": "training/data/intent_train.jsonl",
+  "test_file": "training/data/intent_test.jsonl",
+  "n_features": 1200,
+  "class_counts": {
+    "di_luar_konteks": 39,
+    "keluhan": 39,
+    "minta_saran": 35,
+    "tanya_operasional": 44,
+    "tanya_penjualan": 41,
+    "tanya_produk": 37
+  },
+  "imbalance_ratio": 1.26,
+  "augmentation": {
+    "baseline_f1": 0.8486,
+    "augmented_f1": 0.825,
+    "delta": -0.0236
+  },
+  "cv_scores": {
+    "0.5": 0.7438,
+    "1.0": 0.7498,
+    "2.0": 0.7545,
+    "4.0": 0.7581,
+    "8.0": 0.7559
+  },
+  "cv_std": {
+    "0.5": 0.0526,
+    "1.0": 0.0503,
+    "2.0": 0.049,
+    "4.0": 0.0477,
+    "8.0": 0.0499
+  },
+  "best_C": 4.0,
+  "metrics": {
+    "accuracy": 0.9359,
+    "macro_f1": 0.9382,
+    "weighted_f1": 0.9359,
+    "per_class": {
+      "di_luar_konteks": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 12.0
+      },
+      "keluhan": {
+        "precision": 0.8666666666666667,
+        "recall": 0.9285714285714286,
+        "f1-score": 0.896551724137931,
+        "support": 14.0
+      },
+      "minta_saran": {
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1-score": 0.9565217391304348,
+        "support": 12.0
+      },
+      "tanya_operasional": {
+        "precision": 0.9166666666666666,
+        "recall": 0.9166666666666666,
+        "f1-score": 0.9166666666666666,
+        "support": 12.0
+      },
+      "tanya_penjualan": {
+        "precision": 0.9285714285714286,
+        "recall": 1.0,
+        "f1-score": 0.9629629629629629,
+        "support": 13.0
+      },
+      "tanya_produk": {
+        "precision": 0.9285714285714286,
+        "recall": 0.8666666666666667,
+        "f1-score": 0.896551724137931,
+        "support": 15.0
+      },
+      "accuracy": 0.9358974358974359,
+      "macro avg": {
+        "precision": 0.9400793650793652,
+        "recall": 0.938095238095238,
+        "f1-score": 0.9382091361726544,
+        "support": 78.0
+      },
+      "weighted avg": {
+        "precision": 0.9376068376068375,
+        "recall": 0.9358974358974359,
+        "f1-score": 0.9358561460010736,
+        "support": 78.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        12,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        13,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        11,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        0,
+        11,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        13,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        13
+      ]
+    ],
+    "confusion_labels": [
+      "di_luar_konteks",
+      "keluhan",
+      "minta_saran",
+      "tanya_operasional",
+      "tanya_penjualan",
+      "tanya_produk"
+    ],
+    "n_test": 78
+  },
+  "parity": {
+    "samples": 78,
+    "agree": 78,
+    "match_rate": 1.0
+  }
+}

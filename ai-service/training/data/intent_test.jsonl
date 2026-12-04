@@ -1,0 +1,78 @@
+{"text": "penjualan hari ini berapa ya kak", "intent": "tanya_penjualan"}
+{"text": "pengeluaran bulan ini berapa", "intent": "tanya_penjualan"}
+{"text": "berapa omzet yang masuk hari ini", "intent": "tanya_penjualan"}
+{"text": "total pemasukan dan pengeluaran kemarin", "intent": "tanya_penjualan"}
+{"text": "laba kotor bulan ini berapa", "intent": "tanya_penjualan"}
+{"text": "berapa transaksi yang tercatat hari ini", "intent": "tanya_penjualan"}
+{"text": "saldo kas bulan ini minus gak", "intent": "tanya_penjualan"}
+{"text": "gimana tren penjualan 2 minggu terakhir", "intent": "tanya_penjualan"}
+{"text": "berapa cup terjual minggu ini", "intent": "tanya_penjualan"}
+{"text": "estimasi omzet besok berapa", "intent": "tanya_penjualan"}
+{"text": "menu apa yang paling laris", "intent": "tanya_produk"}
+{"text": "harga aren latte berapa", "intent": "tanya_produk"}
+{"text": "berapa harga es kopi susu", "intent": "tanya_produk"}
+{"text": "menu yang paling sedikit terjual apa", "intent": "tanya_produk"}
+{"text": "hpp tiap menu berapa saja", "intent": "tanya_produk"}
+{"text": "produk mana yang margin paling besar", "intent": "tanya_produk"}
+{"text": "daftar harga minuman terbaru", "intent": "tanya_produk"}
+{"text": "menu favorit pelanggan tuh apa", "intent": "tanya_produk"}
+{"text": "berapa harga sanger cees", "intent": "tanya_produk"}
+{"text": "minuman apa yang stoknya perlu ditambah", "intent": "tanya_produk"}
+{"text": "beri saran untuk menaikkan penjualan", "intent": "minta_saran"}
+{"text": "gimana cara bikin pelanggan balik lagi", "intent": "minta_saran"}
+{"text": "promo apa yang cocok bulan ini", "intent": "minta_saran"}
+{"text": "saran supaya biaya operasional turun", "intent": "minta_saran"}
+{"text": "strategi jualan di jam sepi", "intent": "minta_saran"}
+{"text": "menurutmu saya harus ngapain dulu", "intent": "minta_saran"}
+{"text": "tips menaikkan nilai transaksi per pelanggan", "intent": "minta_saran"}
+{"text": "rekomendasi menu paket hemat", "intent": "minta_saran"}
+{"text": "cara efisien belanja bahan baku", "intent": "minta_saran"}
+{"text": "saran biar gak rugi lagi bulan depan", "intent": "minta_saran"}
+{"text": "kasir lambat sekali melayani, saya kecewa", "intent": "keluhan"}
+{"text": "saya komplain karena pesanan saya salah", "intent": "keluhan"}
+{"text": "aplikasi gak bisa dibuka sejak tadi", "intent": "keluhan"}
+{"text": "pelayanan barista tadi tidak ramah", "intent": "keluhan"}
+{"text": "minuman yang saya beli rasanya aneh", "intent": "keluhan"}
+{"text": "antrean terlalu lama saat jam ramai", "intent": "keluhan"}
+{"text": "data pengeluaran saya tidak tersimpan", "intent": "keluhan"}
+{"text": "ada error waktu buka halaman rekap", "intent": "keluhan"}
+{"text": "kok total di struk beda dengan menu", "intent": "keluhan"}
+{"text": "saya kecewa pesanan saya lupa dibuat", "intent": "keluhan"}
+{"text": "siapa presiden indonesia sekarang", "intent": "di_luar_konteks"}
+{"text": "bagaimana cuaca di banda aceh besok", "intent": "di_luar_konteks"}
+{"text": "tolong buatkan kode python untuk kalkulator", "intent": "di_luar_konteks"}
+{"text": "siapa yang menang sepak bola tadi malam", "intent": "di_luar_konteks"}
+{"text": "rekomendasikan film horor terbaru", "intent": "di_luar_konteks"}
+{"text": "apa zodiak yang cocok dengan leo", "intent": "di_luar_konteks"}
+{"text": "berapa harga bitcoin hari ini", "intent": "di_luar_konteks"}
+{"text": "tolong terjemahkan kalimat ini ke bahasa inggris", "intent": "di_luar_konteks"}
+{"text": "buatkan puisi tentang hujan", "intent": "di_luar_konteks"}
+{"text": "apa ibu kota australia", "intent": "di_luar_konteks"}
+{"text": "jelaskan cara kerja panel surya", "intent": "di_luar_konteks"}
+{"text": "siapa artis yang lagi viral", "intent": "di_luar_konteks"}
+{"text": "omzet?", "intent": "tanya_penjualan"}
+{"text": "gimana dong biar gak sepi", "intent": "minta_saran"}
+{"text": "kok gak ada transaksi hari ini", "intent": "keluhan"}
+{"text": "menu baru kapan rilis", "intent": "tanya_produk"}
+{"text": "barista kemarin salah bikin minuman saya", "intent": "keluhan"}
+{"text": "berapa untung bersih minggu lalu", "intent": "tanya_penjualan"}
+{"text": "aplikasi sering logout sendiri kenapa", "intent": "keluhan"}
+{"text": "menu paling mahal apa", "intent": "tanya_produk"}
+{"text": "target penjualan besok berapa", "intent": "tanya_penjualan"}
+{"text": "harga?", "intent": "tanya_produk"}
+{"text": "kopi apa yang paling worth it", "intent": "tanya_produk"}
+{"text": "sepi terus, apa yang salah", "intent": "minta_saran"}
+{"text": "saya mau tanya, stok sanger masih ada?", "intent": "tanya_produk"}
+{"text": "uang kas kemarin kok beda", "intent": "keluhan"}
+{"text": "jam operasional toko sampai jam berapa", "intent": "tanya_operasional"}
+{"text": "alamat coffee service di mana ya", "intent": "tanya_operasional"}
+{"text": "bagaimana cara ekspor laporan ke excel", "intent": "tanya_operasional"}
+{"text": "apa itu hpp dan kenapa penting", "intent": "tanya_operasional"}
+{"text": "apakah aplikasi tetap jalan tanpa internet", "intent": "tanya_operasional"}
+{"text": "cara menambahkan kasir baru", "intent": "tanya_operasional"}
+{"text": "nomor whatsapp atau instagram toko", "intent": "tanya_operasional"}
+{"text": "apa arti bep dalam laporan", "intent": "tanya_operasional"}
+{"text": "bisa dibuka di handphone tidak", "intent": "tanya_operasional"}
+{"text": "cara membatalkan pesanan yang salah input", "intent": "tanya_operasional"}
+{"text": "metode pembayaran yang diterima apa saja", "intent": "tanya_operasional"}
+{"text": "apa bedanya pemasukan dan saldo bersih", "intent": "tanya_operasional"}

@@ -1,0 +1,399 @@
+{
+  "version": "2026-12-04",
+  "source": "Wawancara pemilik 24 Okt 2026, rekap Excel UMKM Ags–Nov 2026, analisis Data Science, README aplikasi",
+  "chunks": [
+    {
+      "id": "profil-toko",
+      "title": "Profil dan lokasi Coffee Service",
+      "tags": [
+        "profil",
+        "lokasi",
+        "alamat"
+      ],
+      "text": "Coffee Service adalah coffee shop kecil di Banda Aceh, beralamat di Jl. Teuku Imum Leungbata, Panteriek. Usaha dioperasikan sekitar dua orang (pemilik dan barista). Promosi lewat Instagram @coffeeservice.co dan TikTok @dibalikce.es."
+    },
+    {
+      "id": "jam-operasional",
+      "title": "Jam operasional",
+      "tags": [
+        "jam",
+        "buka",
+        "tutup",
+        "operasional",
+        "kapan",
+        "datang",
+        "beli",
+        "ramai",
+        "sepi",
+        "pagi",
+        "malam",
+        "sore"
+      ],
+      "text": "Coffee Service melayani pelanggan mulai pagi hingga malam. Jam paling ramai adalah sore hingga malam, sedangkan jam 14.00–16.00 cenderung sepi. Untuk jam buka yang pasti pada hari tertentu, konfirmasi ke pemilik karena bisa berubah saat hari besar."
+    },
+    {
+      "id": "menu-kopi",
+      "title": "Daftar menu kopi dan harga",
+      "tags": [
+        "menu",
+        "kopi",
+        "harga",
+        "sanger",
+        "latte",
+        "espresso"
+      ],
+      "text": "Menu kopi Coffee Service: Ice Sanger Cees Rp18.000, Hot Sanger Cees Rp15.000, Ice Kopi Susu Cees Rp21.000, Hot Kopi Susu Cees Rp19.000, Sanger Cees Promo Rp10.000, Ice Long Black Rp15.000, Hot Long Black Rp13.000, Black Moon Rp18.000, Black Peach Rp18.000, Espresso Rp10.000, Aren Latte Rp21.000, dan Extra Shot Rp5.000."
+    },
+    {
+      "id": "menu-nonkopi",
+      "title": "Daftar menu non-kopi dan harga",
+      "tags": [
+        "menu",
+        "non-kopi",
+        "teh",
+        "harga"
+      ],
+      "text": "Menu non-kopi: Ice Black Tea Rp12.000, Hot Black Tea Rp10.000, Peach Tea Rp17.000, Lemon Tea Rp17.000, Havana Peach Rp21.000, dan Sunny Lemon Rp21.000."
+    },
+    {
+      "id": "menu-terlaris",
+      "title": "Menu terlaris dan kontribusi laba",
+      "tags": [
+        "terlaris",
+        "menu",
+        "laba",
+        "penjualan",
+        "laris",
+        "paling banyak",
+        "favorit",
+        "andalan"
+      ],
+      "text": "Berdasarkan rekap Agustus–November 2026, Ice Sanger Cees adalah menu andalan dengan kontribusi sekitar 33% dari laba kotor. Empat menu teratas menyumbang sekitar 62% laba kotor, dan tujuh menu teratas sekitar 81%. Sisanya berkontribusi kecil."
+    },
+    {
+      "id": "menu-margin-rendah",
+      "title": "Menu bermargin rendah dan menu tidak laku",
+      "tags": [
+        "margin",
+        "promo",
+        "tidak laku",
+        "evaluasi menu"
+      ],
+      "text": "Sanger Cees Promo hanya bermargin sekitar 21%, jauh di bawah menu lain, sehingga sebaiknya dibatasi atau dijadikan paket dengan menu bermargin tinggi. Sunny Lemon tidak terjual sama sekali selama empat bulan dan perlu dievaluasi, diganti, atau dipromosikan khusus."
+    },
+    {
+      "id": "menu-margin-tinggi",
+      "title": "Menu bermargin tinggi tapi jarang dibeli",
+      "tags": [
+        "margin",
+        "black peach",
+        "peluang",
+        "untung",
+        "nguntungin",
+        "profit",
+        "laba",
+        "mahal"
+      ],
+      "text": "Black Peach punya margin sekitar 82%, diikuti Ice Black Tea dan Lemon Tea. Ketiganya bermargin tinggi tetapi jarang dibeli, jadi menaikkan popularitasnya lewat rekomendasi kasir atau bundling adalah peluang menaikkan laba tanpa menaikkan jumlah pelanggan."
+    },
+    {
+      "id": "definisi-hpp",
+      "title": "Arti HPP di aplikasi",
+      "tags": [
+        "hpp",
+        "harga pokok",
+        "istilah"
+      ],
+      "text": "HPP (Harga Pokok Penjualan) adalah biaya bahan dan penyajian untuk satu cup. Di dashboard, HPP dipakai untuk menghitung laba kotor: laba kotor = penjualan − total HPP. Nilai HPP per menu diatur pemilik di halaman Menu & Harga dan hanya bisa dilihat oleh pemilik."
+    },
+    {
+      "id": "definisi-laba",
+      "title": "Arti laba kotor, saldo bersih, dan pemasukan",
+      "tags": [
+        "istilah",
+        "laba",
+        "saldo",
+        "pemasukan"
+      ],
+      "text": "Pemasukan adalah penjualan ditambah pemasukan lain yang dicatat manual. Pengeluaran adalah semua entri kas keluar, misalnya gaji, listrik, air, dan sewa. Saldo bersih = pemasukan − pengeluaran. Laba kotor = penjualan − HPP, yaitu laba sebelum biaya operasional. Laba bersih usaha = laba kotor − biaya tetap bulanan."
+    },
+    {
+      "id": "biaya-tetap",
+      "title": "Komponen biaya tetap bulanan",
+      "tags": [
+        "biaya",
+        "tetap",
+        "gaji",
+        "sewa",
+        "listrik",
+        "uang keluar",
+        "bulanan",
+        "pengeluaran tetap",
+        "pdam"
+      ],
+      "text": "Biaya tetap bulanan Coffee Service sekitar Rp1.760.000, terdiri dari gaji barista Rp800.000–Rp850.000, sewa toko sekitar Rp708.000, token listrik Rp220.000, dan PDAM Rp35.000. Biaya ini harus dibayar walau penjualan sedang turun."
+    },
+    {
+      "id": "bep",
+      "title": "Titik balik modal (BEP)",
+      "tags": [
+        "bep",
+        "balik modal",
+        "target",
+        "cup",
+        "rugi",
+        "jualan",
+        "minimal",
+        "modal",
+        "untung"
+      ],
+      "text": "Dengan laba kotor rata-rata sekitar Rp10.500 per cup, Coffee Service perlu menjual sekitar 5,5 cup per hari (sekitar 162–171 cup per bulan) hanya untuk menutup biaya tetap. Penjualan aktual 8–14 cup per hari masih di atas BEP, tetapi margin aman menyusut dari 151% pada Agustus menjadi 52% pada November."
+    },
+    {
+      "id": "tren-penjualan",
+      "title": "Tren penjualan Agustus–November 2026",
+      "tags": [
+        "tren",
+        "omzet",
+        "turun",
+        "analisis"
+      ],
+      "text": "Omzet per hari turun sekitar 32% pada September (dari Rp233.000 menjadi Rp159.000 per hari) dan belum pulih. Oktober sedikit naik ke Rp175.000 per hari, lalu November turun lagi ke Rp139.000 per hari. Penurunan ini belum dikonfirmasi penyebabnya ke pemilik, jadi perlu ditanyakan sebelum menyimpulkan."
+    },
+    {
+      "id": "metode-bayar",
+      "title": "Metode pembayaran yang diterima",
+      "tags": [
+        "bayar",
+        "tunai",
+        "qris",
+        "transfer"
+      ],
+      "text": "Coffee Service menerima tiga metode pembayaran: Tunai, QRIS, dan Transfer. Di aplikasi kasir, metode bayar wajib dipilih sebelum transaksi disimpan. Untuk pembayaran tunai, kasir bisa mengisi uang diterima agar aplikasi menghitung kembalian otomatis."
+    },
+    {
+      "id": "cara-pesan",
+      "title": "Cara memesan di kasir",
+      "tags": [
+        "cara",
+        "pesan",
+        "kasir",
+        "aplikasi"
+      ],
+      "text": "Cara mencatat pesanan: buka halaman Penjualan, ketuk kartu menu untuk menambah ke keranjang, atur jumlah dengan tombol plus dan minus, pilih metode bayar, isi catatan bila perlu (misalnya tanpa gula), lalu tekan Simpan Transaksi. Jika internet putus, transaksi tetap tersimpan di perangkat dan dikirim otomatis saat koneksi kembali."
+    },
+    {
+      "id": "void-transaksi",
+      "title": "Membatalkan transaksi (void)",
+      "tags": [
+        "void",
+        "batal",
+        "salah input",
+        "koreksi"
+      ],
+      "text": "Transaksi yang salah bisa dibatalkan lewat tombol Batalkan transaksi di daftar transaksi hari ini. Pemilik wajib memilih alasan: salah input, pelanggan batal, atau pesanan dobel. Transaksi yang dibatalkan tidak dihitung di rekap, tetapi riwayatnya tetap tersimpan sebagai jejak audit."
+    },
+    {
+      "id": "rekap-periode",
+      "title": "Jenis rekap yang tersedia",
+      "tags": [
+        "rekap",
+        "harian",
+        "mingguan",
+        "bulanan",
+        "5 hari"
+      ],
+      "text": "Aplikasi menyediakan rekap harian, rekap 5 hari (tanggal 1–5, 6–10, 11–15, 16–20, 21–25, 26–akhir bulan), rekap mingguan (Senin–Minggu), dan rekap bulanan. Setiap rekap membandingkan periode berjalan dengan periode sebelumnya yang sama panjang."
+    },
+    {
+      "id": "export-data",
+      "title": "Ekspor data ke Excel dan CSV",
+      "tags": [
+        "export",
+        "excel",
+        "csv",
+        "unduh",
+        "arsip",
+        "download",
+        "laporan",
+        "backup",
+        "cadangan"
+      ],
+      "text": "Halaman Export Data bisa mengunduh rekap ke Excel dengan delapan sheet: Ringkasan, Rekap Harian, Rekap 5 Harian, Rekap Mingguan, Rekap Bulanan, Per Menu, Detail Transaksi, serta Pemasukan dan Pengeluaran. Format CSV hanya bisa berisi satu jenis data per file."
+    },
+    {
+      "id": "hak-akses",
+      "title": "Siapa yang boleh melihat HPP (hak akses pemilik dan kasir)",
+      "tags": [
+        "akses",
+        "role",
+        "pemilik",
+        "kasir",
+        "hpp",
+        "siapa",
+        "boleh",
+        "lihat",
+        "melihat",
+        "hak",
+        "beda",
+        "bedanya",
+        "peran"
+      ],
+      "text": "Hanya pemilik yang boleh melihat HPP dan laba kotor. Kasir tidak bisa melihat HPP: tampilan kasir hanya berisi pencatatan penjualan, transaksi hari ini, dan catatan kas. Pemilik juga satu-satunya peran yang bisa membuka dashboard, rekap, riwayat, export, menu dan harga, pengguna, serta asisten AI."
+    },
+    {
+      "id": "kelola-pengguna",
+      "title": "Menambah dan menonaktifkan pengguna",
+      "tags": [
+        "pengguna",
+        "akun",
+        "kasir",
+        "password",
+        "sandi",
+        "lupa",
+        "reset",
+        "tambah kasir"
+      ],
+      "text": "Pemilik dapat menambah akun kasir baru di halaman Pengguna, serta menonaktifkan akun yang sudah tidak dipakai tanpa menghapus riwayat transaksinya. Akun yang dinonaktifkan tidak bisa login."
+    },
+    {
+      "id": "komplain",
+      "title": "Kebijakan menangani komplain pelanggan",
+      "tags": [
+        "komplain",
+        "keluhan",
+        "pelanggan",
+        "layanan"
+      ],
+      "text": "Setiap komplain pelanggan dicatat dan diteruskan ke pemilik. Untuk keluhan rasa atau pesanan salah, kasir dianjurkan menawarkan pembuatan ulang. Untuk keluhan pelayanan, pemilik menindaklanjuti langsung dengan barista yang bertugas."
+    },
+    {
+      "id": "promo",
+      "title": "Promo dan paket yang disarankan",
+      "tags": [
+        "promo",
+        "paket",
+        "diskon",
+        "strategi",
+        "mahasiswa",
+        "pelajar",
+        "hemat"
+      ],
+      "text": "Promo yang disarankan berbasis data: paket hemat dua minuman pada jam sepi (14.00–16.00), bundling menu bermargin tinggi seperti Black Peach dengan menu terlaris, serta harga khusus pelajar pada hari kerja. Promo sebaiknya dibatasi waktunya agar tidak menurunkan margin keseluruhan."
+    },
+    {
+      "id": "strategi-omzet",
+      "title": "Strategi menaikkan omzet",
+      "tags": [
+        "strategi",
+        "omzet",
+        "naik",
+        "saran"
+      ],
+      "text": "Tiga langkah yang paling berdampak menurut data: pertama, naikkan nilai transaksi dengan bundling dan extra shot; kedua, dorong menu bermargin tinggi yang jarang dibeli; ketiga, hidupkan jam sepi dengan promo terbatas. Menaikkan jumlah pelanggan tanpa memperbaiki margin tidak menyelesaikan masalah karena biaya tetap tetap sama."
+    },
+    {
+      "id": "prediksi",
+      "title": "Cara membaca prediksi penjualan",
+      "tags": [
+        "prediksi",
+        "forecast",
+        "ai",
+        "stok"
+      ],
+      "text": "Kartu Prediksi Penjualan 7 Hari memperkirakan omzet dan jumlah cup berdasarkan pola delapan minggu terakhir. Prediksi dipakai untuk menyiapkan stok bahan, bukan target penjualan. Angka MAE menunjukkan rata-rata selisih prediksi dengan aktual, jadi semakin kecil semakin baik."
+    },
+    {
+      "id": "asisten-ai",
+      "title": "Apa yang bisa ditanyakan ke Asisten AI",
+      "tags": [
+        "ai",
+        "asisten",
+        "chat",
+        "bantuan"
+      ],
+      "text": "Asisten AI bisa menjawab pertanyaan seputar penjualan, pengeluaran, menu dan harga, laba, serta memberi saran bisnis berdasarkan data toko. Asisten menolak pertanyaan di luar konteks usaha, misalnya politik, cuaca, atau tugas sekolah. Jika layanan model sedang tidak tersedia, asisten memakai jawaban berbasis data (mode cadangan)."
+    },
+    {
+      "id": "data-dummy",
+      "title": "Status data contoh di aplikasi",
+      "tags": [
+        "data",
+        "dummy",
+        "contoh",
+        "demo"
+      ],
+      "text": "Data transaksi harian di aplikasi demo dibangkitkan dari rekap bulanan UMKM, sehingga total per bulan sama dengan Excel asli tetapi tanggal dan jam tiap transaksi adalah simulasi. Setiap transaksi dummy diberi catatan agar tidak tertukar dengan data asli. Setelah toko memakai aplikasi sehari-hari, data asli akan menggantikan data contoh."
+    },
+    {
+      "id": "privasi-data",
+      "title": "Keamanan dan privasi data toko",
+      "tags": [
+        "keamanan",
+        "privasi",
+        "password",
+        "data"
+      ],
+      "text": "Setiap pengguna punya akun sendiri dengan kata sandi yang disimpan dalam bentuk hash. Data toko berada di database terkelola, bukan di ponsel kasir. Pemilik bisa mengekspor seluruh data kapan saja sebagai cadangan."
+    },
+    {
+      "id": "offline",
+      "title": "Aplikasi tetap bisa dipakai offline (internet putus)",
+      "tags": [
+        "offline",
+        "internet",
+        "sinkron",
+        "antrean",
+        "aplikasi",
+        "hp",
+        "ponsel",
+        "putus",
+        "hilang",
+        "listrik",
+        "mati",
+        "gangguan",
+        "sinyal",
+        "aman"
+      ],
+      "text": "Aplikasi tetap bisa dipakai saat internet putus (mode offline). Transaksi dan catatan kas disimpan dulu di perangkat (HP atau laptop) sebelum dikirim ke server, jadi data tidak hilang. Begitu koneksi kembali, data dikirim ulang otomatis. Ikon sinkronisasi di header menunjukkan status pengiriman."
+    },
+    {
+      "id": "kontak",
+      "title": "Kontak dan media sosial",
+      "tags": [
+        "kontak",
+        "instagram",
+        "tiktok",
+        "sosial media"
+      ],
+      "text": "Informasi dan promosi Coffee Service dibagikan lewat Instagram @coffeeservice.co dan TikTok @dibalikce.es. Untuk pesanan dalam jumlah besar atau kerja sama, hubungi pemilik langsung melalui akun tersebut."
+    },
+    {
+      "id": "fasilitas",
+      "title": "Fasilitas tempat (wifi, parkir, kapasitas)",
+      "tags": [
+        "fasilitas",
+        "wifi",
+        "parkir",
+        "kapasitas",
+        "reservasi",
+        "tempat duduk",
+        "colokan"
+      ],
+      "text": "Coffee Service punya area duduk terbatas untuk beberapa orang dan biasanya dipakai pelanggan untuk nongkrong atau bekerja. Untuk ketersediaan wifi, colokan listrik, parkir, atau pemesanan tempat (reservasi) dalam jumlah besar, konfirmasi dulu ke pemilik lewat Instagram @coffeeservice.co karena belum ada ketentuan tertulis."
+    },
+    {
+      "id": "pemesanan-besar",
+      "title": "Pesanan dalam jumlah besar dan kerja sama",
+      "tags": [
+        "pesanan",
+        "katering",
+        "besar",
+        "kerjasama",
+        "event",
+        "reservasi"
+      ],
+      "text": "Untuk pesanan dalam jumlah besar (acara kantor, kampus, atau hajatan), hubungi pemilik langsung lewat Instagram @coffeeservice.co atau TikTok @dibalikce.es minimal satu hari sebelumnya agar bahan dan waktu penyiapan cukup. Belum ada harga paket khusus yang tertulis; harga menyesuaikan jumlah cup dan menu."
+    }
+  ]
+}
