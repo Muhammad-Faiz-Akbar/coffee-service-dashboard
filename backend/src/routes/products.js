@@ -87,10 +87,13 @@ export const getProductImage = [
 
     const buffer = Buffer.from(match[2], 'base64');
     const mime = `image/${match[1] === 'jpg' ? 'jpeg' : match[1]}`;
+    // Hanya versi bertanda `?v=` yang boleh di-cache lama. Tanpa itu, foto yang
+    // sudah dihapus akan tetap tersaji dari cache CDN selama seminggu.
+    const versioned = typeof req.query.v === 'string' && req.query.v.length > 0;
     res.set({
       'Content-Type': mime,
       'Content-Length': String(buffer.length),
-      'Cache-Control': 'public, max-age=604800',
+      'Cache-Control': versioned ? 'public, max-age=604800, immutable' : 'no-store',
     });
     res.send(buffer);
   }),

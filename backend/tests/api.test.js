@@ -129,7 +129,11 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     const img = await request(app).get(`/api/v1/products/${product.id}/image`);
     expect(img.status).toBe(200);
     expect(img.headers['content-type']).toMatch(/image\/png/);
-    expect(img.headers['cache-control']).toMatch(/max-age/);
+    // tanpa ?v= tidak boleh di-cache: foto yang dihapus harus benar-benar hilang
+    expect(img.headers['cache-control']).toMatch(/no-store/);
+
+    const versi = await request(app).get(`/api/v1/products/${product.id}/image?v=123`);
+    expect(versi.headers['cache-control']).toMatch(/max-age=604800/);
 
     const list = await request(app).get('/api/v1/products').set(auth(owner));
     const row = list.body.data.products.find((p) => p.id === product.id);
