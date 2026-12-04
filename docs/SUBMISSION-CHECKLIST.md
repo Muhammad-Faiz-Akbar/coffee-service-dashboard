@@ -146,7 +146,7 @@ Nilai tambah, bukan penghalang kelulusan.
 
 | Risiko | Dampak | Tindakan |
 |---|---|---|
-| **Database bisa terkunci total saat demo** | Session pooler 5432 + instance Vercel yang hangat menghabiskan 15 koneksi Supabase. Diukur 4 Des: 30 bersamaan → 11 gagal; sesudahnya **satu permintaan pun gagal** selama beberapa menit | Pindahkan runtime ke **transaction pooler 6543** (`?pgbouncer=true&connection_limit=1`), `DIRECT_URL` tetap 5432. Rincian + angka: `DEPLOY-MIGRATION.md` §3.1a |
+| ~~Database terkunci saat demo~~ **SUDAH DITUTUP** | Dulu: session pooler 5432, 30 bersamaan → 11 gagal, lalu semua gagal | Runtime dipindah ke **transaction pooler 6543**. Diukur ulang: 30/40/60/80/100 bersamaan → **semua 200**. Rincian: `DEPLOY-MIGRATION.md` §3.1a |
 | **HPP terbaca kasir lewat API** | kasir bisa lihat margin lewat DevTools | Perbaiki, atau jangan diklaim "sudah dibatasi" |
 | **Data asli belum masuk** | dashboard "hari ini" menampilkan Rp 0 saat demo | Catat 5–10 transaksi nyata sebelum demo, atau jelaskan sebagai data contoh |
 | **Izin data UMKM** | melanggar larangan Main Quest | Siapkan surat/izin tertulis pemilik untuk Excel dan nama |

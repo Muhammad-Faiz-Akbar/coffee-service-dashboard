@@ -94,9 +94,24 @@ FATAL: (EMAXCONNSESSION) max clients reached in session mode - pool_size: 15
 | 40 permintaan | 20 sukses, **20 gagal** |
 | Sesudahnya, satu permintaan pun | **gagal** — pool terkunci beberapa menit |
 
-Dengan transaction pooler 6543 di mesin yang sama: 10 bersamaan → 10 sukses. Batas tetap
-15 transaksi serentak (warisan free tier Supabase), tetapi setelah beban berhenti layanan
-langsung normal kembali.
+**Sesudah pindah ke transaction pooler 6543** (deployment live, 4 Des 2026 07:17 WIB):
+
+| Beban bersamaan | Sebelum (5432) | Sesudah (6543) |
+|---|---|---|
+| 10 | — | **10/10 sukses** |
+| 30 | 19/30 | **30/30 sukses** |
+| 40 | 20/40 | **40/40 sukses** |
+| 60 | — | **60/60 sukses** |
+| 80 | — | **80/80 sukses** |
+| 100 | — | **100/100 sukses** |
+| Satu permintaan tepat sesudah beban | **gagal** | **sukses** |
+
+100 permintaan serentak berhasil 100% walaupun pool Supabase hanya 15 koneksi — itu bukti
+Supavisor memultipleks banyak klien ke sedikit koneksi server. Setelah beban berhenti,
+layanan langsung normal (tidak ada masa terkunci).
+
+Catatan: 100 permintaan serentak bukan beban realistis untuk satu warung kopi. Angka ini
+dipakai hanya untuk membuktikan tidak ada lagi penguncian, bukan sebagai target kapasitas.
 
 Kalau password mengandung karakter khusus, **encode dulu**: `@` → `%40`, `#` → `%23`, `/` → `%2F`.
 
