@@ -120,6 +120,42 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     expect(res.status).toBe(403);
   });
 
+  it('owner bisa unggah & hapus foto menu; daftar produk tidak memuat data gambar', async () => {
+    const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    const up = await request(app).post(`/api/v1/products/${product.id}/image`).set(auth(owner)).send({ dataUrl: PNG });
+    expect(up.status).toBe(200);
+
+    const img = await request(app).get(`/api/v1/products/${product.id}/image`);
+    expect(img.status).toBe(200);
+    expect(img.headers['content-type']).toMatch(/image\/png/);
+    expect(img.headers['cache-control']).toMatch(/max-age/);
+
+    const list = await request(app).get('/api/v1/products').set(auth(owner));
+    const row = list.body.data.products.find((p) => p.id === product.id);
+    expect(row.hasImage).toBe(true);
+    expect(row.imageData).toBeUndefined();
+
+    const del = await request(app).delete(`/api/v1/products/${product.id}/image`).set(auth(owner));
+    expect(del.status).toBe(200);
+    expect((await request(app).get(`/api/v1/products/${product.id}/image`)).status).toBe(404);
+  });
+
+  it('foto menu: kasir ditolak 403, format salah & kebesaran ditolak 422', async () => {
+    const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    expect((await request(app).post(`/api/v1/products/${product.id}/image`).set(auth(kasir)).send({ dataUrl: PNG })).status).toBe(403);
+
+    const salah = await request(app).post(`/api/v1/products/${product.id}/image`).set(auth(owner))
+      .send({ dataUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' });
+    expect(salah.status).toBe(422);
+
+    const besar = await request(app).post(`/api/v1/products/${product.id}/image`).set(auth(owner))
+      .send({ dataUrl: `data:image/png;base64,${'A'.repeat(700 * 1024)}` });
+    expect(besar.status).toBe(422);
+    expect(besar.body.message).toMatch(/terlalu besar/i);
+  });
+
   it('kasir tidak boleh akses rekap periode / export (403)', async () => {
     expect((await request(app).get(`/api/v1/reports/summary?from=${today}&to=${today}`).set(auth(kasir))).status).toBe(403);
     expect((await request(app).get(`/api/v1/exports?from=${today}&to=${today}`).set(auth(kasir))).status).toBe(403);

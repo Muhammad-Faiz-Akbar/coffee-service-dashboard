@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../db.js';
 import { ownerOnly } from '../middleware/auth.js';
 import { J, validate } from '../middleware/validate.js';
-import { asyncHandler, notFound } from '../utils/errors.js';
+import { asyncHandler, notFound, unprocessable } from '../utils/errors.js';
 import { emitChange } from '../realtime.js';
 
 const router = Router();
@@ -22,10 +22,16 @@ router.get(
   '/',
   validate({ query: J.object({ includeInactive: J.boolean().default(false) }) }),
   asyncHandler(async (req, res) => {
-    const products = await prisma.product.findMany({
+    const rows = await prisma.product.findMany({
       where: req.valid.query.includeInactive ? {} : { isActive: true },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     });
+    // imageData tidak ikut daftar (bisa ratusan KB per menu). Klien hanya perlu
+    // tahu apakah fotonya ada, lalu mengambil lewat /products/:id/image.
+    const products = rows.map(({ imageData, ...p }) => ({
+      ...p,
+      hasImage: Boolean(imageData),
+    }));
     res.json({ status: 'success', data: { products } });
   }),
 );
@@ -52,6 +58,88 @@ router.put(
     const product = await prisma.product.update({ where: { id }, data: req.valid.body });
     emitChange('product');
     res.json({ status: 'success', message: 'Menu berhasil diperbarui.', data: { product } });
+  }),
+);
+
+// ---------- Foto menu ----------
+const MAX_IMAGE_BYTES = 500 * 1024;
+const DATA_URL_RE = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/;
+
+const imageBody = J.object({
+  dataUrl: J.string().required().label('Foto'),
+});
+
+// Gambar publik: <img src> tidak bisa mengirim header Authorization, jadi endpoint
+// ini tanpa token. Isinya hanya foto menu, bukan data penjualan. Nama file diberi
+// versi (?v=) oleh klien agar cache browser ter-refresh setelah foto diganti.
+export const getProductImage = [
+  validate({ params: idParam }),
+  asyncHandler(async (req, res) => {
+    const { id } = req.valid.params;
+    const product = await prisma.product.findUnique({
+      where: { id },
+      select: { imageData: true, isActive: true },
+    });
+    if (!product?.imageData) throw notFound('Menu ini belum punya foto.');
+
+    const match = DATA_URL_RE.exec(product.imageData);
+    if (!match) throw notFound('Foto menu tidak dapat dibaca.');
+
+    const buffer = Buffer.from(match[2], 'base64');
+    const mime = `image/${match[1] === 'jpg' ? 'jpeg' : match[1]}`;
+    res.set({
+      'Content-Type': mime,
+      'Content-Length': String(buffer.length),
+      'Cache-Control': 'public, max-age=604800',
+    });
+    res.send(buffer);
+  }),
+];
+
+router.post(
+  '/:id/image',
+  ownerOnly,
+  validate({ params: idParam, body: imageBody }),
+  asyncHandler(async (req, res) => {
+    const { id } = req.valid.params;
+    const exists = await prisma.product.findUnique({ where: { id }, select: { id: true } });
+    if (!exists) throw notFound('Menu tidak ditemukan.');
+
+    const match = DATA_URL_RE.exec(req.valid.body.dataUrl.trim());
+    if (!match) {
+      throw unprocessable('Format foto harus JPEG, PNG, atau WebP.', {
+        dataUrl: 'Format foto tidak didukung',
+      });
+    }
+    const bytes = Math.floor((match[2].length * 3) / 4);
+    if (bytes > MAX_IMAGE_BYTES) {
+      throw unprocessable(
+        `Foto terlalu besar (${Math.round(bytes / 1024)} KB). Maksimal 500 KB.`,
+        { dataUrl: 'Foto terlalu besar' },
+      );
+    }
+
+    const product = await prisma.product.update({
+      where: { id },
+      data: { imageData: req.valid.body.dataUrl.trim(), imageVersion: new Date() },
+      select: { id: true, imageVersion: true },
+    });
+    emitChange('product');
+    res.json({ status: 'success', message: 'Foto menu disimpan.', data: { product } });
+  }),
+);
+
+router.delete(
+  '/:id/image',
+  ownerOnly,
+  validate({ params: idParam }),
+  asyncHandler(async (req, res) => {
+    const { id } = req.valid.params;
+    const exists = await prisma.product.findUnique({ where: { id }, select: { id: true } });
+    if (!exists) throw notFound('Menu tidak ditemukan.');
+    await prisma.product.update({ where: { id }, data: { imageData: null, imageVersion: null } });
+    emitChange('product');
+    res.json({ status: 'success', message: 'Foto menu dihapus.' });
   }),
 );
 

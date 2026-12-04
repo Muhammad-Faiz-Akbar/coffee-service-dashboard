@@ -1,19 +1,21 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Coffee, Pencil, Plus } from 'lucide-react';
+import { Coffee, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api, errorMessage, fieldErrors } from '../lib/api';
 import { CATEGORY_LABEL, num, parseNumber, rupiah } from '../lib/format';
 import { useProducts } from '../lib/queries';
+import { fileToDataUrl, imageUrlFor } from '../lib/image';
 import {
   Badge, Button, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Segmented, Skeleton, cx,
 } from '../components/ui';
 
 const EMPTY = { name: '', category: 'KOPI', price: '', hpp: '', isActive: true, sortOrder: 0 };
 
-function ProductForm({ initial, onSubmit, submitting, serverErrors }) {
+function ProductForm({ initial, onSubmit, submitting, serverErrors, photoPreview, onPickPhoto, onRemovePhoto, picking }) {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
+  const fileRef = useRef(null);
   const all = { ...serverErrors, ...errors };
   const price = parseNumber(form.price);
   const hpp = parseNumber(form.hpp);
@@ -47,6 +49,33 @@ function ProductForm({ initial, onSubmit, submitting, serverErrors }) {
         </Field>
       </div>
       {price > 0 && <p className="text-sm text-stone-600">Laba kotor per cup: <b className="tabular">{rupiah(price - hpp)}</b> ({margin}%)</p>}
+
+      <Field label="Foto menu (opsional)" hint="Tampil di halaman kasir. JPG/PNG/WebP, otomatis diperkecil. Maks 500 KB setelah diperkecil.">
+        <div className="flex items-center gap-3">
+          {photoPreview ? (
+            <img src={photoPreview} alt="Pratinjau foto menu" className="size-20 rounded-xl border border-stone-200 object-cover" />
+          ) : (
+            <div className="grid size-20 place-items-center rounded-xl border border-dashed border-stone-300 text-stone-400">
+              <ImagePlus className="size-6" />
+            </div>
+          )}
+          <div className="flex flex-col gap-1.5">
+            <Button type="button" variant="secondary" size="sm" icon={ImagePlus} loading={picking} onClick={() => fileRef.current?.click()}>
+              {photoPreview ? 'Ganti foto' : 'Pilih foto'}
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => { onPickPhoto(e.target.files?.[0]); e.target.value = ''; }}
+            />
+            {photoPreview && (
+              <Button type="button" variant="ghost" size="sm" icon={Trash2} onClick={onRemovePhoto}>Hapus foto</Button>
+            )}
+          </div>
+        </div>
+      </Field>
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" className="size-4 accent-[#6f4e37]" checked={form.isActive} onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))} />
         Tampilkan di halaman kasir (aktif)
@@ -60,11 +89,52 @@ export default function ProductsPage() {
   const qc = useQueryClient();
   const q = useProducts(true);
   const [editing, setEditing] = useState(null); // null | 'new' | product
+  const [photoPreview, setPhotoPreview] = useState(null); // data URL baru atau URL foto lama
+  const [pendingPhoto, setPendingPhoto] = useState(null); // data URL yang belum diunggah
+  const [dropPhoto, setDropPhoto] = useState(false); // foto lama ditandai hapus
+  const [picking, setPicking] = useState(false);
+
+  const openEditor = (target) => {
+    mut.reset();
+    setPendingPhoto(null);
+    setDropPhoto(false);
+    setPhotoPreview(target === 'new' ? null : imageUrlFor(target));
+    setEditing(target);
+  };
+
+  const pickPhoto = async (file) => {
+    if (!file) return;
+    setPicking(true);
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      setPendingPhoto(dataUrl);
+      setPhotoPreview(dataUrl);
+      setDropPhoto(false);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setPicking(false);
+    }
+  };
+
+  const removePhoto = () => {
+    setPendingPhoto(null);
+    setPhotoPreview(null);
+    setDropPhoto(Boolean(editing && editing !== 'new' && editing.hasImage));
+  };
 
   const mut = useMutation({
     mutationFn: (values) => (editing === 'new' ? api.post('/products', values) : api.put(`/products/${editing.id}`, values)),
-    onSuccess: (res) => {
-      toast.success(res.data.message);
+    onSuccess: async (res) => {
+      // Foto diunggah setelah menu tersimpan, karena butuh id menu (menu baru belum punya).
+      const id = res.data.data.product.id;
+      try {
+        if (pendingPhoto) await api.post(`/products/${id}/image`, { dataUrl: pendingPhoto });
+        else if (dropPhoto) await api.delete(`/products/${id}/image`);
+        toast.success(res.data.message);
+      } catch (err) {
+        toast.error(`Menu tersimpan, tetapi foto gagal diunggah: ${errorMessage(err)}`);
+      }
       qc.invalidateQueries({ queryKey: ['products'] });
       setEditing(null);
     },
@@ -82,14 +152,14 @@ export default function ProductsPage() {
   return (
     <div>
       <PageHeader title="Menu & Harga" subtitle="Harga & HPP dipakai untuk menghitung pendapatan dan laba kotor. Perubahan harga tidak mengubah transaksi lama.">
-        <Button icon={Plus} onClick={() => { mut.reset(); setEditing('new'); }}>Tambah menu</Button>
+        <Button icon={Plus} onClick={() => openEditor('new')}>Tambah menu</Button>
       </PageHeader>
 
       <Card className="overflow-hidden">
         {q.isError ? <ErrorState message={errorMessage(q.error)} onRetry={q.refetch} /> : q.isLoading ? (
           <div className="space-y-2 p-5">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-10" />)}</div>
         ) : !products.length ? (
-          <EmptyState icon={Coffee} title="Belum ada menu" action={<Button icon={Plus} onClick={() => setEditing('new')}>Tambah menu</Button>} />
+          <EmptyState icon={Coffee} title="Belum ada menu" action={<Button icon={Plus} onClick={() => openEditor('new')}>Tambah menu</Button>} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px]">
@@ -102,7 +172,16 @@ export default function ProductsPage() {
               <tbody className="divide-y divide-stone-100">
                 {products.map((p) => (
                   <tr key={p.id} className={cx(!p.isActive && 'bg-stone-50/70 text-stone-400')}>
-                    <td className="td font-semibold">{p.name}</td>
+                    <td className="td font-semibold">
+                      <div className="flex items-center gap-2.5">
+                        {p.hasImage ? (
+                          <img src={imageUrlFor(p)} alt="" className="size-9 shrink-0 rounded-lg border border-stone-200 object-cover" loading="lazy" />
+                        ) : (
+                          <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-dashed border-stone-200 text-stone-300"><ImagePlus className="size-4" /></div>
+                        )}
+                        <span>{p.name}</span>
+                      </div>
+                    </td>
                     <td className="td"><Badge tone="brand">{CATEGORY_LABEL[p.category]}</Badge></td>
                     <td className="td tabular text-right">{rupiah(p.price)}</td>
                     <td className="td tabular text-right text-stone-500">{rupiah(p.hpp)}</td>
@@ -112,7 +191,7 @@ export default function ProductsPage() {
                         {p.isActive ? 'Aktif' : 'Nonaktif'}
                       </button>
                     </td>
-                    <td className="td"><Button variant="ghost" size="icon" onClick={() => { mut.reset(); setEditing(p); }} aria-label={`Ubah ${p.name}`}><Pencil className="size-4" /></Button></td>
+                    <td className="td"><Button variant="ghost" size="icon" onClick={() => openEditor(p)} aria-label={`Ubah ${p.name}`}><Pencil className="size-4" /></Button></td>
                   </tr>
                 ))}
               </tbody>
@@ -128,6 +207,10 @@ export default function ProductsPage() {
             onSubmit={(v) => mut.mutate(v)}
             submitting={mut.isPending}
             serverErrors={fieldErrors(mut.error)}
+            photoPreview={photoPreview}
+            onPickPhoto={pickPhoto}
+            onRemovePhoto={removePhoto}
+            picking={picking}
           />
         )}
       </Modal>
