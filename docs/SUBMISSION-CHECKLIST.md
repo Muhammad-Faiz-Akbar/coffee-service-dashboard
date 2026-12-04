@@ -146,7 +146,7 @@ Nilai tambah, bukan penghalang kelulusan.
 
 | Risiko | Dampak | Tindakan |
 |---|---|---|
-| **`connection_limit=5` di Vercel** | 15 slot ÷ 5 = hanya 3 instance; keempat error `EMAXCONNSESSION` saat demo ramai | Ubah ke `connection_limit=1&pool_timeout=15` lalu redeploy — **5 menit, lakukan sekarang** |
+| **`connection_limit` di Vercel salah** | Diukur 4 Des dengan nilai 15: 30 permintaan bersamaan → **11 gagal 503** (`db: down`). `connection_limit` = koneksi **per instance**, bukan batas total; 15 ÷ nilai = jumlah instance yang bisa hidup | Set ke `connection_limit=1&pool_timeout=15` lalu redeploy — 5 menit. Rincian + tabel: `DEPLOY-MIGRATION.md` |
 | **HPP terbaca kasir lewat API** | kasir bisa lihat margin lewat DevTools | Perbaiki, atau jangan diklaim "sudah dibatasi" |
 | **Data asli belum masuk** | dashboard "hari ini" menampilkan Rp 0 saat demo | Catat 5–10 transaksi nyata sebelum demo, atau jelaskan sebagai data contoh |
 | **Izin data UMKM** | melanggar larangan Main Quest | Siapkan surat/izin tertulis pemilik untuk Excel dan nama |
@@ -158,7 +158,7 @@ Nilai tambah, bukan penghalang kelulusan.
 
 **Hari ini (4 Des)**
 1. Isi **Laporan Kemajuan** — semua anggota, jangan tunggu 6 Des
-2. Ubah `connection_limit` di Vercel → redeploy
+2. Set `connection_limit=1&pool_timeout=15` di Vercel → redeploy (bukan 15)
 3. Serahkan `docs/CLAUDE-TASKS.md` ke Claude
 
 **5–6 Des**
