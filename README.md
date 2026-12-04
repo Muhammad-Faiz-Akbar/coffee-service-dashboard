@@ -175,6 +175,8 @@ Realtime: client Socket.IO terhubung ke URL backend dengan `auth: { token }`. Se
 **Kontrak API lengkap** (endpoint, format request/response, kode error, webhook WhatsApp): [`docs/api-contract.md`](docs/api-contract.md).
 **Pindah deployment ke akun Vercel lain** (mis. serah terima ke UMKM): [`docs/DEPLOY-MIGRATION.md`](docs/DEPLOY-MIGRATION.md).
 **Cek kesehatan deployment** setelah deploy/migrasi: `./scripts/verify-deployment.sh <fe-url> <be-url> <ai-url>`.
+**Mulai pakai data asli** (hapus data dummy, impor transaksi): [`docs/GO-LIVE-DATA.md`](docs/GO-LIVE-DATA.md).
+**Laporan progres terakhir:** [`docs/PROGRESS-2026-12-04.md`](docs/PROGRESS-2026-12-04.md).
 
 ---
 

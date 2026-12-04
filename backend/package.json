@@ -15,7 +15,11 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "test:db": "vitest run --mode db",
-    "export:training": "node --env-file-if-exists=.env scripts/export-training-data.js"
+    "export:training": "node --env-file-if-exists=.env scripts/export-training-data.js",
+    "db:purge-demo": "node --env-file-if-exists=.env scripts/purge-demo-data.mjs",
+    "db:import": "node --env-file-if-exists=.env scripts/import-transactions.mjs",
+    "db:report": "node --env-file-if-exists=.env scripts/db-report.mjs",
+    "db:diagnose": "node --env-file-if-exists=.env scripts/diagnose-db.mjs"
   },
   "engines": {
     "node": ">=22.9"
