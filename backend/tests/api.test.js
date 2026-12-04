@@ -63,7 +63,8 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     await prisma.cashEntry.deleteMany({ where: { clientId: { startsWith: 'test-' } } });
     await prisma.aiLog.deleteMany({ where: { userId: { in: [owner.id, kasir.id] } } });
     await prisma.product.deleteMany({ where: { name: 'Test Kopi' } });
-    await prisma.user.deleteMany({ where: { username: { in: ['test_owner', 'test_kasir'] } } });
+    // pakai id, bukan username: tes ubah-username bisa meninggalkan nama lain bila gagal di tengah
+    await prisma.user.deleteMany({ where: { id: { in: [owner.id, kasir.id] } } });
     await prisma.$disconnect();
   });
 
@@ -93,6 +94,30 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     const after = (await request(app).get(`/api/v1/reports/daily?date=${today}`).set(auth(kasir))).body.data.totals;
     expect(after.expense - before.expense).toBe(25000);
     expect(after.net - before.net).toBe(-25000);
+  });
+
+  it('owner bisa mengubah nama & username akun', async () => {
+    const res = await request(app).patch(`/api/v1/users/${kasir.id}`).set(auth(owner))
+      .send({ name: 'Barista Pagi', username: 'test_kasir_baru' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.name).toBe('Barista Pagi');
+    expect(res.body.data.user.username).toBe('test_kasir_baru');
+
+    // dipakai untuk login, jadi harus unik
+    const bentrok = await request(app).patch(`/api/v1/users/${kasir.id}`).set(auth(owner))
+      .send({ username: 'test_owner' });
+    expect(bentrok.status).toBe(422);
+    expect(bentrok.body.errors.username).toMatch(/sudah dipakai/);
+
+    // kembalikan agar tes lain tetap memakai akun kasir yang sama
+    await request(app).patch(`/api/v1/users/${kasir.id}`).set(auth(owner))
+      .send({ name: 'Test Kasir', username: 'test_kasir' });
+  });
+
+  it('kasir tidak boleh mengubah akun siapa pun (403)', async () => {
+    const res = await request(app).patch(`/api/v1/users/${owner.id}`).set(auth(kasir))
+      .send({ name: 'Dibajak' });
+    expect(res.status).toBe(403);
   });
 
   it('kasir tidak boleh akses rekap periode / export (403)', async () => {
