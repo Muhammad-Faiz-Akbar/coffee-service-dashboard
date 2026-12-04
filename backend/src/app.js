@@ -13,13 +13,15 @@ import reportRoutes from './routes/reports.js';
 import exportRoutes from './routes/exports.js';
 import aiRoutes from './routes/ai.js';
 import userRoutes from './routes/users.js';
+import whatsappRoutes from './routes/whatsapp.js';
 
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({ origin: config.corsOrigins, credentials: true, exposedHeaders: ['Content-Disposition'] }));
-  app.use(express.json({ limit: '200kb' }));
+  // Simpan body mentah untuk verifikasi signature webhook WhatsApp (X-Hub-Signature-256).
+  app.use(express.json({ limit: '200kb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
 
   app.get('/', (_req, res) => res.json({ name: 'Coffee Service API', version: 'v1', docs: '/api/v1/health' }));
   app.get('/api/v1/health', async (_req, res) => {
@@ -31,6 +33,9 @@ export function createApp() {
     }
     res.status(db === 'ok' ? 200 : 503).json({ status: db === 'ok' ? 'success' : 'error', data: { api: 'ok', db, time: new Date().toISOString() } });
   });
+
+  // Webhook WhatsApp: tanpa JWT (diverifikasi lewat signature Meta).
+  app.use('/webhook', whatsappRoutes);
 
   const v1 = express.Router();
   v1.use('/auth', authRoutes);

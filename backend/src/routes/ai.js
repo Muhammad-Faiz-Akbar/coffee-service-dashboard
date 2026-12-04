@@ -5,6 +5,7 @@ import { J, dateKey, validate } from '../middleware/validate.js';
 import { asyncHandler } from '../utils/errors.js';
 import { addDays, todayKey } from '../utils/time.js';
 import { buildSummary, dailyHistory } from '../services/reportService.js';
+import { compactSummary, buildChatContext } from '../services/chatContext.js';
 import { AiUnavailableError, callAi } from '../services/aiClient.js';
 import { checkRange } from './reports.js';
 
@@ -34,17 +35,6 @@ async function proxy(req, res, type, path, payload, logRequest = payload) {
   }
 }
 
-const compactSummary = (s) => ({
-  period: { from: s.range.from, to: s.range.to },
-  totals: s.totals,
-  previous_totals: s.previousTotals,
-  change_pct: s.change,
-  top_products: s.products.slice(0, 5).map((p) => ({ name: p.name, qty: p.qty, sales: p.sales })),
-  least_products: s.products.slice(-3).map((p) => ({ name: p.name, qty: p.qty, sales: p.sales })),
-  expense_by_category: s.expenseByCategory,
-  payments: s.payments,
-});
-
 router.post(
   '/insight',
   validate({ body: J.object({ from: dateKey().required().label('Tanggal awal'), to: dateKey().required().label('Tanggal akhir') }) }),
@@ -70,21 +60,7 @@ router.post(
   '/chat',
   validate({ body: J.object({ message: J.string().trim().min(1).max(500).required().label('Pesan') }) }),
   asyncHandler(async (req, res) => {
-    const today = todayKey();
-    const monthStart = `${today.slice(0, 7)}-01`;
-    const [todaySum, monthSum, products] = await Promise.all([
-      buildSummary(today, today, 'day'),
-      buildSummary(monthStart, today, 'week'),
-      prisma.product.findMany({ where: { isActive: true }, select: { name: true, price: true, category: true } }),
-    ]);
-    const payload = {
-      message: req.valid.body.message,
-      context: {
-        today: { date: today, ...compactSummary(todaySum) },
-        this_month: compactSummary(monthSum),
-        menu: products,
-      },
-    };
+    const payload = { message: req.valid.body.message, context: await buildChatContext() };
     await proxy(req, res, 'chat', '/chat', payload, { message: payload.message });
   }),
 );
