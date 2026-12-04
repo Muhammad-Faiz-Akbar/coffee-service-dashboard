@@ -194,6 +194,8 @@ Kalau hanya mengandalkan model, pertanyaan seperti "siapa presiden" bisa lolos s
 | **Laporan Kemajuan (formulir individu)** | **jatuh tempo 6 Des 2026 23.59 WIB** | 30 menit per orang |
 | **Mentoring Advisor via platform** | wajib 1×, batas 13 Des 2026 | booking + 1 sesi |
 | **Project Brief + 4 deliverable lain** | belum ada | lihat `docs/SUBMISSION-CHECKLIST.md` |
+| **Pisahkan database dev dari produksi** | sebelum UMKM mencatat data nyata | 30 menit — `docs/STAGING-SETUP.md` |
+| **Cetak panduan kasir** | sebelum serah terima | `docs/Panduan Kasir - A26-CS276.pdf` |
 | Nomor WhatsApp Meta | butuh akun Meta + nomor uji | 1–2 jam (kebanyakan verifikasi) |
 | Data demo sampai hari ini | data dummy berhenti 12 Nov | 1 jam |
 | Index embedding Gemini | butuh API key dulu | 10 menit setelah key ada |

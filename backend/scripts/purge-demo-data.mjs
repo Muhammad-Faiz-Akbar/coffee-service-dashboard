@@ -17,6 +17,7 @@
 // Menu (Product) dan akun (User) TIDAK pernah dihapus.
 
 import { PrismaClient } from '@prisma/client';
+import { guardDb } from './lib/db-guard.mjs';
 
 const prisma = new PrismaClient();
 const args = new Set(process.argv.slice(2));
@@ -26,6 +27,8 @@ const WITH_CASH = args.has('--include-cash');
 const rp = (n) => 'Rp' + Number(n ?? 0).toLocaleString('id-ID');
 
 async function main() {
+  await guardDb({ action: 'menghapus data dummy', destructive: APPLY });
+
   const [seedTrx, realTrx, seedCash, realCash] = await Promise.all([
     prisma.transaction.findMany({
       where: { clientId: { startsWith: 'seed-' } },

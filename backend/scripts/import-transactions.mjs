@@ -24,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PrismaClient } from '@prisma/client';
+import { guardDb } from './lib/db-guard.mjs';
 
 const prisma = new PrismaClient();
 const argv = process.argv.slice(2);
@@ -65,6 +66,8 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  await guardDb({ action: 'mengimpor transaksi', destructive: APPLY });
+
   const full = path.resolve(file);
   if (!fs.existsSync(full)) {
     console.error(`✗ File tidak ditemukan: ${full}`);

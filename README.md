@@ -189,6 +189,8 @@ Realtime: client Socket.IO terhubung ke URL backend dengan `auth: { token }`. Se
 **Laporan progres terakhir:** [`docs/PROGRESS-2026-12-04.md`](docs/PROGRESS-2026-12-04.md).
 **Kesiapan submission** (apa yang masih kurang, per tanggal): [`docs/SUBMISSION-CHECKLIST.md`](docs/SUBMISSION-CHECKLIST.md).
 **Tugas untuk Claude / anggota lain:** [`docs/CLAUDE-TASKS.md`](docs/CLAUDE-TASKS.md).
+**Panduan untuk pemilik toko & barista (cetak):** [`docs/PANDUAN-KASIR.md`](docs/PANDUAN-KASIR.md) · [`PDF`](docs/Panduan%20Kasir%20-%20A26-CS276.pdf).
+**Memisahkan database pengembangan dari produksi:** [`docs/STAGING-SETUP.md`](docs/STAGING-SETUP.md).
 
 ---
 
