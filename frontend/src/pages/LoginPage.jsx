@@ -75,7 +75,7 @@ export default function LoginPage() {
           </Field>
           <Button type="submit" size="lg" className="w-full" loading={loading}>{loading ? 'Masuk…' : 'Masuk'}</Button>
         </form>
-        <p className="mt-4 text-center text-xs text-stone-500">Akun demo: <b>owner</b> / owner123 · <b>kasir</b> / kasir123</p>
+        <p className="mt-4 text-center text-xs text-stone-500">Belum punya akun? Minta pemilik toko membuatkan akun untukmu lewat menu <b>Pengguna</b>.</p>
       </div>
     </div>
   );

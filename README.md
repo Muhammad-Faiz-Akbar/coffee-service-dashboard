@@ -95,7 +95,16 @@ npm install
 npm run dev                   # http://localhost:5173
 ```
 
-**Akun demo:** `owner / owner123` (pemilik), `kasir / kasir123` (kasir). **Segera ganti password** lewat menu Pengguna sebelum dipakai sungguhan.
+**Akun:** tidak ada password default di repo ini (repo publik, jadi password tertulis = siapa pun bisa masuk).
+
+Buat akun pemilik pertama:
+
+```bash
+cd backend
+npm run user:create-owner -- --username=<nama> --name="<nama lengkap>"
+```
+
+Password dibuat acak dan dicetak sekali. Setelah login, pemilik bisa membuat akun karyawan dan mengganti password siapa pun lewat menu **Pengguna**. Panduan: [`docs/ACCOUNTS.md`](docs/ACCOUNTS.md).
 
 ### Testing
 ```bash
