@@ -37,9 +37,9 @@ Repo ini sudah berjalan dan live. Jangan membangun ulang apa pun.
 
 ### Yang belum — urutan yang disarankan
 
-1. **Tes frontend** (Vitest) — prioritas 2 di bawah
-2. **CI GitHub Actions** — prioritas 3
-3. **README compliance Playbook** — prioritas 4
+1. ~~**Tes frontend** (Vitest) — prioritas 2~~ ✅ 22 tes di `frontend/src/lib/__tests__/`
+2. ~~**CI GitHub Actions** — prioritas 3~~ ✅ `.github/workflows/ci.yml`
+3. ~~**README compliance Playbook** — prioritas 4~~ ✅ kecuali link Google Drive (menunggu prioritas 5, butuh manusia)
 4. **Project Brief, slide, naskah video** — prioritas 6 dan 7
 5. **Perbaikan tampilan 390px** — prioritas 9
 
