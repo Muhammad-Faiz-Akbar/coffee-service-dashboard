@@ -120,6 +120,89 @@ Project Vercel **tetap** memakai `DATABASE_URL` produksi. Jangan sentuh. Pemisah
 
 ---
 
+## Berganti database (gonta-ganti)
+
+**Cara berpikirnya:** `.env` itu **penunjuk**, bukan salinan. Berganti database tidak memindahkan data apa pun — kamu hanya mengubah ke database mana perintah diarahkan. Data di masing-masing database tetap di tempatnya.
+
+Karena itu aman berganti berkali-kali sehari. Yang berbahaya bukan berpindah, tapi **lupa sedang di mana**.
+
+### Dua file, dua tujuan
+
+| File | Menunjuk | Dipakai untuk |
+|---|---|---|
+| `backend/.env` | database **pengembangan** | pekerjaan sehari-hari: coba fitur, seed, purge, tes |
+| `backend/.env.production` | database **produksi** | hanya `migrate deploy` dan melihat laporan |
+
+`backend/.env` adalah default — semua `npm run ...` memakainya tanpa kamu melakukan apa pun.
+
+Buat `.env.production` dengan menyalin `backend/.env.production.example` lalu mengisi kredensial produksi. File itu **tidak akan masuk repo** (sudah di `.gitignore`).
+
+### Perintah yang sering dipakai
+
+**Melihat sedang menunjuk database mana:**
+
+```bash
+cd backend && npm run db:which
+```
+
+Keluarannya menyebut ref, port, dan apakah itu produksi.
+
+**Bekerja seperti biasa** (pengembangan, otomatis):
+
+```bash
+npm run db:seed
+npm run db:purge-demo -- --yes
+npm run test:db
+```
+
+**Melihat data produksi** (hanya baca):
+
+```bash
+cd backend
+set -a; . ./.env.production; set +a
+npm run db:report
+```
+
+**Mengirim perubahan skema ke produksi:**
+
+```bash
+cd backend
+set -a; . ./.env.production; set +a
+npx prisma migrate deploy
+```
+
+Perintah `set -a; . file; set +a` memuat isi file itu ke sesi terminal **saat itu saja**. Buka terminal baru, dan kamu kembali ke `.env` biasa. Itu sebabnya cara ini lebih aman daripada menimpa `.env` bolak-balik.
+
+⚠️ Jangan pernah menyalin kredensial produksi ke `backend/.env`. Begitu tercampur, pengaman tidak bisa lagi membedakan, dan satu `db:seed --reset` bisa menghapus penjualan nyata.
+
+---
+
+## Setelah data asli masuk — aturan yang tidak boleh dilanggar
+
+Ini yang menjawab pertanyaan "apakah database-nya nanti masih bisa dipakai saat kami lanjut mengembangkan?" **Ya, bisa** — dengan empat aturan.
+
+**1. Pengembangan tidak pernah menyentuh produksi.**
+Selama kamu bekerja di `backend/.env` (pengembangan), data warung tidak tersentuh sama sekali. Tidak ada yang "terpakai" oleh proses pengembangan. Produksi hanya berubah kalau kamu menjalankan sesuatu yang menunjuk `.env.production`.
+
+**2. Migrasi harus bersifat menambah, bukan menghapus.**
+Setelah ada data asli, perubahan skema hanya boleh **menambah** kolom atau tabel. Jangan menghapus atau mengganti nama kolom yang sudah berisi data — perintahnya akan membuang nilai lama dan tidak ada cara mengembalikannya.
+
+| Boleh | Tidak boleh |
+|---|---|
+| `ADD COLUMN catatan TEXT` | `DROP COLUMN harga` |
+| `CREATE TABLE baru` | `RENAME COLUMN` |
+| `ADD INDEX` | mengubah tipe kolom yang sudah berisi data |
+
+Kalau memang harus menghapus kolom, lakukan setelah submission selesai, dengan backup dan persetujuan pemilik.
+
+**3. Uji migrasi di pengembangan dulu.**
+`npx prisma migrate dev` di pengembangan → commit file migrasi → baru `migrate deploy` ke produksi. Kalau migrasi gagal di pengembangan, produksi belum tersentuh.
+
+**4. Backup sebelum setiap migrasi produksi.**
+Export Excel dari halaman Export Data, simpan dengan tanggal di nama file. `migrate deploy` tidak menghapus data, tetapi migrasi yang salah tulis bisa.
+
+---
+
 ## Aturan main setelah ini
 
 | Pekerjaan | Di mana | Perintah |
