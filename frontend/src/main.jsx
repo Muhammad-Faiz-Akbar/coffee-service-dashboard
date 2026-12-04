@@ -6,6 +6,9 @@ import { Toaster } from 'sonner';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import './index.css';
+import { setupPwa } from './lib/pwa';
+
+setupPwa();
 
 const queryClient = new QueryClient({
   defaultOptions: {

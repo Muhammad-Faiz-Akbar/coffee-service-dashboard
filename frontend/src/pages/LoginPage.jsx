@@ -4,6 +4,7 @@ import { Coffee, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage, fieldErrors } from '../lib/api';
 import { Button, Field, cx } from '../components/ui';
+import InstallBanner from '../components/InstallBanner';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -75,6 +76,7 @@ export default function LoginPage() {
           </Field>
           <Button type="submit" size="lg" className="w-full" loading={loading}>{loading ? 'Masuk…' : 'Masuk'}</Button>
         </form>
+        <InstallBanner className="mt-4" />
         <p className="mt-4 text-center text-xs text-stone-500">Belum punya akun? Minta pemilik toko membuatkan akun untukmu lewat menu <b>Pengguna</b>.</p>
       </div>
     </div>
