@@ -191,6 +191,9 @@ Kalau hanya mengandalkan model, pertanyaan seperti "siapa presiden" bisa lolos s
 | Deploy ai-service + `GEMINI_API_KEY` | butuh akses dashboard Vercel | 15 menit |
 | Pindah project ke akun Vercel UMKM | butuh token dari pemilik akun lama | 30 menit — panduan: `docs/DEPLOY-MIGRATION.md` |
 | Go-live data (hapus dummy, impor asli) | menunggu keputusan UMKM | 1–2 jam — panduan: `docs/GO-LIVE-DATA.md` |
+| **Laporan Kemajuan (formulir individu)** | **jatuh tempo 6 Des 2026 23.59 WIB** | 30 menit per orang |
+| **Mentoring Advisor via platform** | wajib 1×, batas 13 Des 2026 | booking + 1 sesi |
+| **Project Brief + 4 deliverable lain** | belum ada | lihat `docs/SUBMISSION-CHECKLIST.md` |
 | Nomor WhatsApp Meta | butuh akun Meta + nomor uji | 1–2 jam (kebanyakan verifikasi) |
 | Data demo sampai hari ini | data dummy berhenti 12 Nov | 1 jam |
 | Index embedding Gemini | butuh API key dulu | 10 menit setelah key ada |
