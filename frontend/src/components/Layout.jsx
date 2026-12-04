@@ -7,6 +7,31 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useSync } from '../context/SyncContext';
 import { Spinner, cx } from './ui';
+import { THEMES, useTheme } from '../lib/theme';
+
+/** Pilihan tema warna (Biru / Cokelat), disimpan per perangkat */
+function ThemeSwitch({ className }) {
+  const [theme, setTheme] = useTheme();
+  return (
+    <div className={cx('flex items-center gap-1.5', className)} role="group" aria-label="Tema warna">
+      {THEMES.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          onClick={() => setTheme(t.id)}
+          aria-pressed={theme === t.id}
+          aria-label={`Tema ${t.label}`}
+          title={`Tema ${t.label}`}
+          className={cx(
+            'size-6 rounded-full border-2 transition',
+            theme === t.id ? 'border-white ring-2 ring-stone-400' : 'border-transparent opacity-70 hover:opacity-100',
+          )}
+          style={{ backgroundColor: t.color }}
+        />
+      ))}
+    </div>
+  );
+}
 
 const OWNER_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -102,9 +127,12 @@ export default function Layout() {
         <div className="mt-4 rounded-xl bg-stone-50 p-3">
           <div className="text-sm font-semibold text-stone-800">{user?.name}</div>
           <div className="text-xs text-stone-500">{isOwner ? 'Pemilik' : 'Kasir'} · @{user?.username}</div>
-          <button type="button" onClick={logout} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700">
-            <LogOut className="size-4" /> Keluar
-          </button>
+          <div className="mt-2 flex items-center justify-between">
+            <button type="button" onClick={logout} className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700">
+              <LogOut className="size-4" /> Keluar
+            </button>
+            <ThemeSwitch />
+          </div>
         </div>
       </aside>
 
@@ -118,6 +146,7 @@ export default function Layout() {
           <div className="hidden text-sm text-stone-500 lg:block">Halo, <span className="font-semibold text-stone-800">{user?.name}</span> 👋</div>
           <div className="flex items-center gap-2">
             <SyncStatus compact />
+            <ThemeSwitch className="lg:hidden" />
             <button type="button" onClick={logout} className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 lg:hidden" aria-label="Keluar">
               <LogOut className="size-5" />
             </button>

@@ -77,7 +77,7 @@ function ProductForm({ initial, onSubmit, submitting, serverErrors, photoPreview
         </div>
       </Field>
       <label className="flex items-center gap-2 text-sm font-medium">
-        <input type="checkbox" className="size-4 accent-[#6f4e37]" checked={form.isActive} onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))} />
+        <input type="checkbox" className="size-4 accent-brand-700" checked={form.isActive} onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))} />
         Tampilkan di halaman kasir (aktif)
       </label>
       <Button type="submit" className="w-full" loading={submitting}>Simpan menu</Button>
