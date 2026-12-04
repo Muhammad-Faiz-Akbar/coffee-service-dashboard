@@ -83,14 +83,23 @@ while IFS='|' read -r lvl msg; do
   case "$lvl" in OK) ok "$msg";; BAD) bad "$msg";; esac
 done < /tmp/_cs_health.txt
 
-LOGIN=$(curl -s -m 30 -X POST "$BE/api/v1/auth/login" -H 'Content-Type: application/json' \
-  -d '{"username":"owner","password":"owner123"}' || true)
-TOKEN=$(printf '%s' "$LOGIN" | python3 -c "
+# Kredensial TIDAK ditulis di repo. Isi lewat environment:
+#   VERIFY_USER=faiz VERIFY_PASS='...' ./scripts/verify-deployment.sh
+# Kalau tidak diisi, pemeriksaan yang butuh login dilewati (bukan dianggap gagal),
+# karena tidak adanya akun demo bukan berarti deployment rusak.
+if [ -z "${VERIFY_USER:-}" ] || [ -z "${VERIFY_PASS:-}" ]; then
+  warn "login dilewati — set VERIFY_USER dan VERIFY_PASS untuk memeriksa data & otorisasi"
+  TOKEN=""
+else
+  LOGIN=$(curl -s -m 30 -X POST "$BE/api/v1/auth/login" -H 'Content-Type: application/json' \
+    --data-binary "$(python3 -c 'import json,os;print(json.dumps({"username":os.environ["VERIFY_USER"],"password":os.environ["VERIFY_PASS"]}))')" || true)
+  TOKEN=$(printf '%s' "$LOGIN" | python3 -c "
 import json,sys
 try: print(json.load(sys.stdin)['data']['token'])
 except Exception: print('')
 ")
-if [ -n "$TOKEN" ]; then ok "login owner berhasil"; else bad "login owner gagal (data demo belum di-seed?)"; fi
+  if [ -n "$TOKEN" ]; then ok "login $VERIFY_USER berhasil"; else bad "login $VERIFY_USER gagal (cek username/password)"; fi
+fi
 
 if [ -n "$TOKEN" ]; then
   PROD=$(curl -s -m 30 -H "Authorization: Bearer $TOKEN" "$BE/api/v1/products" || true)
