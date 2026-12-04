@@ -131,6 +131,8 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     expect(img.headers['content-type']).toMatch(/image\/png/);
     // tanpa ?v= tidak boleh di-cache: foto yang dihapus harus benar-benar hilang
     expect(img.headers['cache-control']).toMatch(/no-store/);
+    // frontend beda origin: tanpa ini browser memblokir <img> (ikon rusak)
+    expect(img.headers['cross-origin-resource-policy']).toBe('cross-origin');
 
     const versi = await request(app).get(`/api/v1/products/${product.id}/image?v=123`);
     expect(versi.headers['cache-control']).toMatch(/max-age=604800/);
