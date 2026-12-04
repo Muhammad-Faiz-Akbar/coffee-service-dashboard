@@ -1,0 +1,66 @@
+{
+  "intent": {
+    "TF-IDF word(1,2) + LogisticRegression": {
+      "cv_macro_f1": 0.7388,
+      "cv_std": 0.0478,
+      "holdout_macro_f1": 0.9373,
+      "n_features": 1200
+    },
+    "TF-IDF char_wb(3,5) + LogisticRegression": {
+      "cv_macro_f1": 0.7379,
+      "cv_std": 0.0418,
+      "holdout_macro_f1": 0.9094,
+      "n_features": 2030
+    },
+    "TF-IDF word + char_wb + LogisticRegression": {
+      "cv_macro_f1": 0.7523,
+      "cv_std": 0.0494,
+      "holdout_macro_f1": 0.9368,
+      "n_features": 3230
+    },
+    "TF-IDF word(1,2) + MultinomialNB": {
+      "cv_macro_f1": 0.7281,
+      "cv_std": 0.0313,
+      "holdout_macro_f1": 0.9259,
+      "n_features": 1200
+    },
+    "TF-IDF word(1,2) + LinearSVC": {
+      "cv_macro_f1": 0.746,
+      "cv_std": 0.0438,
+      "holdout_macro_f1": 0.9127,
+      "n_features": 1200
+    }
+  },
+  "sentiment": {
+    "TF-IDF word(1,2) + LogisticRegression": {
+      "cv_macro_f1": 0.7779,
+      "cv_std": 0.0798,
+      "holdout_macro_f1": 0.8944,
+      "n_features": 677
+    },
+    "TF-IDF char_wb(3,5) + LogisticRegression": {
+      "cv_macro_f1": 0.7401,
+      "cv_std": 0.0692,
+      "holdout_macro_f1": 0.7889,
+      "n_features": 1198
+    },
+    "TF-IDF word + char_wb + LogisticRegression": {
+      "cv_macro_f1": 0.757,
+      "cv_std": 0.0683,
+      "holdout_macro_f1": 0.8146,
+      "n_features": 1875
+    },
+    "TF-IDF word(1,2) + MultinomialNB": {
+      "cv_macro_f1": 0.7616,
+      "cv_std": 0.0753,
+      "holdout_macro_f1": 0.9206,
+      "n_features": 677
+    },
+    "TF-IDF word(1,2) + LinearSVC": {
+      "cv_macro_f1": 0.7804,
+      "cv_std": 0.0689,
+      "holdout_macro_f1": 0.9206,
+      "n_features": 677
+    }
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "provider": "local",
+  "dim": 2048,
+  "count": 30,
+  "n": 30,
+  "hit1": 1.0,
+  "hit3": 1.0,
+  "mrr": 1.0,
+  "details": [
+    {
+      "query": "berapa harga es sanger cees",
+      "expected": "menu-kopi",
+      "top3": [
+        "menu-kopi",
+        "pemesanan-besar",
+        "menu-margin-rendah"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "jam berapa paling ramai",
+      "expected": "jam-operasional",
+      "top3": [
+        "jam-operasional",
+        "strategi-omzet",
+        "data-dummy"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "menu apa yang paling laris",
+      "expected": "menu-terlaris",
+      "top3": [
+        "menu-terlaris",
+        "strategi-omzet",
+        "menu-margin-rendah"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "berapa biaya sewa dan gaji barista",
+      "expected": "biaya-tetap",
+      "top3": [
+        "biaya-tetap",
+        "definisi-laba",
+        "profil-toko"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "apa itu hpp",
+      "expected": "definisi-hpp",
+      "top3": [
+        "definisi-hpp",
+        "hak-akses",
+        "definisi-laba"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "bagaimana cara membatalkan transaksi",
+      "expected": "void-transaksi",
+      "top3": [
+        "void-transaksi",
+        "cara-pesan",
+        "data-dummy"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "bisa ekspor data ke excel",
+      "expected": "export-data",
+      "top3": [
+        "export-data",
+        "data-dummy",
+        "privasi-data"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "siapa saja yang boleh lihat hpp",
+      "expected": "hak-akses",
+      "top3": [
+        "hak-akses",
+        "definisi-hpp",
+        "definisi-laba"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "berapa cup minimal supaya balik modal",
+      "expected": "bep",
+      "top3": [
+        "bep",
+        "pemesanan-besar",
+        "definisi-hpp"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "menu mana yang tidak laku",
+      "expected": "menu-margin-rendah",
+      "top3": [
+        "menu-margin-rendah",
+        "menu-terlaris",
+        "menu-nonkopi"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "apa bedanya saldo bersih dan laba kotor",
+      "expected": "definisi-laba",
+      "top3": [
+        "definisi-laba",
+        "hak-akses",
+        "menu-terlaris"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "akun instagram coffee service apa",
+      "expected": "kontak",
+      "top3": [
+        "kontak",
+        "profil-toko",
+        "fasilitas"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "kalau internet mati apakah transaksi hilang",
+      "expected": "offline",
+      "top3": [
+        "offline",
+        "void-transaksi",
+        "cara-pesan"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "data dummy di aplikasi itu apa",
+      "expected": "data-dummy",
+      "top3": [
+        "data-dummy",
+        "offline",
+        "privasi-data"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "saran promo untuk jam sepi",
+      "expected": "promo",
+      "top3": [
+        "promo",
+        "strategi-omzet",
+        "jam-operasional"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "menu non kopi apa saja",
+      "expected": "menu-nonkopi",
+      "top3": [
+        "menu-nonkopi",
+        "menu-kopi",
+        "menu-terlaris"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "cara menambah akun kasir baru",
+      "expected": "kelola-pengguna",
+      "top3": [
+        "kelola-pengguna",
+        "cara-pesan",
+        "hak-akses"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "berapa omzet per hari bulan september",
+      "expected": "tren-penjualan",
+      "top3": [
+        "tren-penjualan",
+        "bep",
+        "rekap-periode"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "menu dengan margin paling tinggi",
+      "expected": "menu-margin-tinggi",
+      "top3": [
+        "menu-margin-tinggi",
+        "menu-margin-rendah",
+        "strategi-omzet"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "apa yang bisa ditanyakan ke asisten ai",
+      "expected": "asisten-ai",
+      "top3": [
+        "asisten-ai",
+        "hak-akses",
+        "tren-penjualan"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "kapan saya bisa datang beli kopi",
+      "expected": "jam-operasional",
+      "top3": [
+        "jam-operasional",
+        "privasi-data",
+        "menu-kopi"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "uang yang keluar tiap bulan buat apa aja",
+      "expected": "biaya-tetap",
+      "top3": [
+        "biaya-tetap",
+        "data-dummy",
+        "komplain"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "kalau listrik mati transaksi saya aman gak",
+      "expected": "offline",
+      "top3": [
+        "offline",
+        "void-transaksi",
+        "cara-pesan"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "berapa minimal jualan biar gak rugi",
+      "expected": "bep",
+      "top3": [
+        "bep",
+        "definisi-laba",
+        "pemesanan-besar"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "bisa unduh laporan buat arsip",
+      "expected": "export-data",
+      "top3": [
+        "export-data",
+        "definisi-hpp",
+        "definisi-laba"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "kopi apa yang paling nguntungin",
+      "expected": "menu-margin-tinggi",
+      "top3": [
+        "menu-margin-tinggi",
+        "menu-nonkopi",
+        "menu-kopi"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "bedanya pemilik sama kasir apa",
+      "expected": "hak-akses",
+      "top3": [
+        "hak-akses",
+        "kelola-pengguna",
+        "pemesanan-besar"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "ada gak promo buat mahasiswa",
+      "expected": "promo",
+      "top3": [
+        "promo",
+        "menu-margin-rendah",
+        "profil-toko"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "saya lupa sandi akun",
+      "expected": "kelola-pengguna",
+      "top3": [
+        "kelola-pengguna",
+        "privasi-data",
+        "kontak"
+      ],
+      "hit@1": true
+    },
+    {
+      "query": "mau pesan banyak buat acara kantor",
+      "expected": "pemesanan-besar",
+      "top3": [
+        "pemesanan-besar",
+        "cara-pesan",
+        "menu-terlaris"
+      ],
+      "hit@1": true
+    }
+  ]
+}

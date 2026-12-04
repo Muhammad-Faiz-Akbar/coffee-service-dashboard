@@ -1,9 +1,14 @@
 """AI Service Coffee Service (FastAPI).
 
 Endpoint:
-  POST /predict-sales     -> prediksi penjualan N hari ke depan
-  POST /generate-insight  -> ringkasan insight bisnis (Gemini, fallback template)
-  POST /chat              -> asisten tanya-jawab dengan intent classifier + guardrail
+  POST /predict-sales       -> prediksi penjualan N hari ke depan
+  POST /generate-insight    -> ringkasan insight bisnis (Gemini + RAG, fallback template)
+  POST /chat                -> asisten tanya-jawab: intent classifier terlatih + RAG + guardrail
+  POST /analyze-sentiment   -> klasifikasi sentimen ulasan/keluhan (2 kelas)
+  POST /rag/search          -> cari chunk pengetahuan yang relevan (transparansi retrieval)
+  GET  /kb/stats            -> status index pengetahuan
+  GET  /models              -> metrik model terlatih
+  GET  /health              -> status layanan, LLM, index, dan model
 Dokumentasi interaktif: /docs (Swagger) dan /redoc
 """
 
@@ -22,18 +27,20 @@ from fastapi import FastAPI  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
-from . import forecast, llm  # noqa: E402
-from .intent import INTENTS, classify  # noqa: E402
+from . import forecast, llm, rag, sentiment  # noqa: E402
+from .intent import INTENTS, classify, model_info as intent_info  # noqa: E402
+from .ml import registry  # noqa: E402
 from .prompts import CHAT_SYSTEM, INSIGHT_FEWSHOT, INSIGHT_SYSTEM, REFUSAL  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
 app = FastAPI(
     title="Coffee Service AI API",
-    version="1.0.0",
+    version="1.1.0",
     description=(
         "Layanan Machine Learning & Gen AI untuk Dashboard Rekapan Kasir Coffee Service. "
         "Dipanggil oleh backend Express (bukan langsung dari frontend). "
+        "Asisten memakai intent classifier terlatih + retrieval (RAG) atas basis pengetahuan usaha. "
         "Jika Gemini tidak tersedia (key kosong / kuota habis / timeout), respons tetap 200 dengan `is_fallback: true`."
     ),
 )
@@ -65,6 +72,30 @@ def pct_text(p: float | None) -> str:
     if p == 0:
         return "stabil dibanding periode sebelumnya"
     return f"{'naik' if p > 0 else 'turun'} {abs(p):.1f}% dibanding periode sebelumnya".replace(".", ",")
+
+
+def _menu_answer(message: str, ctx: dict[str, Any]) -> str | None:
+    """Jawab pertanyaan harga menu dari konteks toko (dipakai saat LLM tidak tersedia)."""
+    menu = ctx.get("menu") or []
+    if not menu:
+        return None
+    msg = message.lower()
+    hits = []
+    for item in menu:
+        name = str(item.get("name", ""))
+        if not name:
+            continue
+        if name.lower() in msg:
+            hits.append(item)
+            continue
+        # cocokkan kata kunci khas nama menu (mis. "sanger", "aren", "espresso")
+        tokens = [t for t in name.lower().replace("-", " ").split() if len(t) > 4]
+        if tokens and sum(1 for t in tokens if t in msg) >= 1:
+            hits.append(item)
+    if not hits:
+        return None
+    lines = [f"{h['name']}: {rp(h.get('price'))}" for h in hits[:3]]
+    return "Harga menu: " + " · ".join(lines) + "."
 
 
 # ---------- schemas ----------
@@ -117,6 +148,20 @@ class ChatRequest(BaseModel):
     context: dict[str, Any] = {}
 
 
+class Source(BaseModel):
+    id: str
+    title: str
+    score: float
+
+
+class SentimentResult(BaseModel):
+    label: str
+    confidence: float
+    probabilities: dict[str, float] = {}
+    model: str
+    is_fallback: bool
+
+
 class ChatResponse(BaseModel):
     intent: str
     confidence: float
@@ -124,12 +169,36 @@ class ChatResponse(BaseModel):
     escalate: bool = False
     model: str
     is_fallback: bool
+    sources: list[Source] = []
+    sentiment: SentimentResult | None = None
+
+
+class SentimentRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1000, examples=["Pelayanan lambat dan minumannya basi"])
+
+
+class RagSearchRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=500, examples=["berapa harga es sanger"])
+    top_k: int = Field(3, ge=1, le=10)
+
+
+class RagSearchResponse(BaseModel):
+    provider: str | None
+    results: list[Source]
 
 
 # ---------- endpoints ----------
 @app.get("/", tags=["health"])
 def health():
-    return {"service": "coffee-service-ai", "status": "ok", "llm": llm.GEMINI_MODEL if llm.is_configured() else "fallback-only", "intents": INTENTS}
+    return {
+        "service": "coffee-service-ai",
+        "status": "ok",
+        "version": "1.1.0",
+        "llm": llm.GEMINI_MODEL if llm.is_configured() else "fallback-only",
+        "intents": INTENTS,
+        "models": registry.available(),
+        "rag": rag.retriever.stats(),
+    }
 
 
 @app.post("/predict-sales", response_model=ForecastResponse, tags=["machine-learning"])
@@ -184,7 +253,12 @@ def fallback_insight(req: InsightRequest) -> tuple[str, list[str]]:
 @app.post("/generate-insight", response_model=InsightResponse, tags=["gen-ai"])
 def generate_insight(req: InsightRequest):
     data = req.model_dump()
-    prompt = f"{INSIGHT_FEWSHOT}\n\nData periode {req.period.get('from')} s/d {req.period.get('to')}:\n{json.dumps(data, ensure_ascii=False)}"
+    # RAG: tarik pengetahuan usaha yang relevan (definisi HPP, biaya tetap, BEP) agar saran tidak generik.
+    kb_chunks = rag.retriever.search(
+        f"insight keuangan {req.period.get('from')} sampai {req.period.get('to')} biaya tetap bep margin", top_k=2
+    )
+    kb_context = rag.retriever.as_context(kb_chunks)
+    prompt = f"{INSIGHT_FEWSHOT}\n\n{kb_context}\n\nData periode {req.period.get('from')} s/d {req.period.get('to')}:\n{json.dumps(data, ensure_ascii=False)}"
     try:
         raw = llm.generate(prompt, INSIGHT_SYSTEM, json_mode=True, temperature=0.4)
         parsed = json.loads(raw)
@@ -199,19 +273,28 @@ def generate_insight(req: InsightRequest):
         return InsightResponse(insight=insight, recommendations=recs, model="template", is_fallback=True)
 
 
-def fallback_chat(intent: str, ctx: dict[str, Any]) -> str:
+def fallback_chat(intent: str, ctx: dict[str, Any], message: str = "", chunks: list[rag.Chunk] | None = None) -> str:
     today = ctx.get("today", {}).get("totals", {})
     month = ctx.get("this_month", {}).get("totals", {})
     top = ctx.get("this_month", {}).get("top_products", [])
     exp = ctx.get("this_month", {}).get("expense_by_category", [])
+    chunks = chunks or []
+
     if intent == "tanya_penjualan":
-        return (
+        base = (
             f"Hari ini: penjualan {rp(today.get('sales'))} dari {today.get('transactions', 0)} transaksi "
             f"({today.get('cups', 0)} cup), pengeluaran {rp(today.get('expense'))}.\n"
             f"Bulan ini: pemasukan {rp(month.get('income'))}, pengeluaran {rp(month.get('expense'))}, "
             f"saldo bersih {rp(month.get('net'))}."
         )
+        # Pertanyaan seperti "berapa cup minimal biar balik modal" butuh definisi, bukan angka hari ini.
+        if chunks and chunks[0].score >= 0.40:
+            base += f"\n\nCatatan: {chunks[0].text}"
+        return base
     if intent == "tanya_produk":
+        price = _menu_answer(message, ctx)
+        if price:
+            return price
         if not top:
             return "Belum ada penjualan menu bulan ini."
         lines = [f"{i + 1}. {p['name']} — {p['qty']} cup ({rp(p['sales'])})" for i, p in enumerate(top[:5])]
@@ -223,7 +306,17 @@ def fallback_chat(intent: str, ctx: dict[str, Any]) -> str:
         if exp:
             recs.append(f"• Pengeluaran terbesar bulan ini: {exp[0]['category']} ({rp(exp[0]['amount'])}) — cek apakah bisa dihemat.")
         recs.append("• Buat paket hemat 2 minuman di jam sepi untuk menaikkan jumlah cup.")
+        if chunks and chunks[0].score >= 0.45:
+            recs.append(f"• Catatan dari panduan usaha: {chunks[0].text}")
         return "Beberapa saran:\n" + "\n".join(recs)
+    if intent == "tanya_operasional":
+        # Pertanyaan operasional dijawab dari basis pengetahuan (RAG), hanya bila skornya cukup.
+        if chunks and chunks[0].score >= rag.MIN_RELEVANT_SCORE:
+            return chunks[0].text
+        return (
+            "Untuk info itu saya belum punya catatannya, Kak. Silakan tanya langsung ke pemilik "
+            "lewat Instagram @coffeeservice.co atau WhatsApp."
+        )
     if intent == "keluhan":
         return "Terima kasih sudah menyampaikan, Kak. Keluhan ini sudah dicatat dan akan diteruskan ke pemilik untuk ditindaklanjuti."
     return REFUSAL
@@ -238,15 +331,50 @@ def chat(req: ChatRequest):
     if intent == "di_luar_konteks":
         return ChatResponse(intent=intent, confidence=conf, reply=REFUSAL, escalate=False, model="guardrail", is_fallback=False)
 
+    # RAG: ambil pengetahuan usaha yang relevan dengan pertanyaan.
+    chunks = rag.retriever.search(req.message, top_k=3)
+    sources = [Source(id=c.id, title=c.title, score=c.score) for c in chunks]
+    senti = sentiment.analyze(req.message) if escalate else None
+
     prompt = (
+        f"{rag.retriever.as_context(chunks)}\n\n"
         f"KONTEKS DATA (JSON):\n{json.dumps(req.context, ensure_ascii=False)}\n\n"
         f"Intent terdeteksi: {intent}\nPertanyaan: {req.message}"
     )
     try:
         reply = llm.generate(prompt, CHAT_SYSTEM, temperature=0.5, max_tokens=400)
-        return ChatResponse(intent=intent, confidence=conf, reply=reply, escalate=escalate, model=llm.GEMINI_MODEL, is_fallback=False)
+        return ChatResponse(
+            intent=intent, confidence=conf, reply=reply, escalate=escalate, model=llm.GEMINI_MODEL,
+            is_fallback=False, sources=sources, sentiment=SentimentResult(**senti) if senti else None,
+        )
     except llm.LlmUnavailable as exc:
         logging.getLogger("chat").info("fallback: %s", exc)
         return ChatResponse(
-            intent=intent, confidence=conf, reply=fallback_chat(intent, req.context), escalate=escalate, model="template", is_fallback=True,
+            intent=intent, confidence=conf, reply=fallback_chat(intent, req.context, req.message, chunks),
+            escalate=escalate, model="template", is_fallback=True, sources=sources,
+            sentiment=SentimentResult(**senti) if senti else None,
         )
+
+
+@app.post("/analyze-sentiment", response_model=SentimentResult, tags=["machine-learning"])
+def analyze_sentiment(req: SentimentRequest):
+    return SentimentResult(**sentiment.analyze(req.text))
+
+
+@app.post("/rag/search", response_model=RagSearchResponse, tags=["gen-ai"])
+def rag_search(req: RagSearchRequest):
+    chunks = rag.retriever.search(req.query, top_k=req.top_k)
+    return RagSearchResponse(
+        provider=rag.retriever.provider,
+        results=[Source(id=c.id, title=c.title, score=c.score) for c in chunks],
+    )
+
+
+@app.get("/kb/stats", tags=["gen-ai"])
+def kb_stats():
+    return rag.retriever.stats()
+
+
+@app.get("/models", tags=["machine-learning"])
+def models():
+    return {"intent": intent_info(), "sentiment": sentiment.model_info()}

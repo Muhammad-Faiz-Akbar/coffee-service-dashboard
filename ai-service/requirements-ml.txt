@@ -8,3 +8,7 @@ xgboost>=2.0
 joblib>=1.4
 pytest>=8.0
 httpx>=0.27
+
+# --- Opsional: index vektor RAG dengan FAISS ---
+# Kalau tidak dipasang, pencarian vektor otomatis memakai numpy (hasil sama).
+faiss-cpu>=1.8

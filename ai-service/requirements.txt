@@ -4,3 +4,7 @@ uvicorn[standard]>=0.30
 pydantic>=2.7
 python-dotenv>=1.0
 google-genai>=1.20
+# numpy: pencarian vektor RAG (index numpy) + inference model teks (intent/sentimen).
+# scikit-learn & scipy TIDAK dipakai saat serving — bobot model diekspor ke JSON
+# oleh training/train_text_models.py, jadi ukuran fungsi tetap di bawah 250 MB.
+numpy>=1.26
