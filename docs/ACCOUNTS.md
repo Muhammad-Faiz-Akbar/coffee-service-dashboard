@@ -6,6 +6,14 @@ Siapa bisa melakukan apa, cara membuat akun, dan cara mencabutnya.
 
 ---
 
+## 0. Akun yang aktif sekarang
+
+Username: **`owner`** · nama: **Pemilik Coffee Service** · peran: OWNER
+
+Username dan nama bisa diubah kapan saja lewat **Pengguna → Ubah** (§5). Tidak ada password di dokumentasi ini — password hanya diketahui pemilik akun dan bisa direset lewat §9.
+
+---
+
 ## 1. Peran
 
 | Peran | Bisa melakukan | Tidak bisa |
@@ -45,7 +53,7 @@ Dampak praktis sekarang: **kecil** — kasir perlu sengaja membuka DevTools. Tet
 Dari folder `backend`, di laptop yang punya akses database:
 
 ```bash
-npm run user:create-owner -- --username=pemilik --name="Pemilik Coffee Service"
+npm run user:create-owner -- --username=<username> --name="<nama pemilik>"
 ```
 
 Keluaran:
@@ -53,8 +61,8 @@ Keluaran:
 ```
 Dibuat akun OWNER:
   id        : 1008
-  username  : pemilik
-  nama      : Pemilik Coffee Service
+  username  : <username>
+  nama      : <nama pemilik>
   peran     : OWNER
   password  : ****-****-****-****  (dibuat otomatis)
 ```
@@ -73,7 +81,7 @@ Ingin password sendiri? Tambahkan `--password=...`. Tetapi hindari menerapkannya
 Akun demo dari `seed.js` bernama `owner` dan `kasir`. Menghapusnya **tidak** menghilangkan riwayat: semua transaksi, pembatalan, entri kas, dan log AI yang dibuat akun itu dipindahkan dulu ke akun pemilik baru.
 
 ```bash
-npm run user:create-owner -- --username=pemilik --name="Pemilik Coffee Service" --remove-demos --yes
+npm run user:create-owner -- --username=<username> --name="<nama pemilik>" --remove-demos --yes
 ```
 
 ```
@@ -183,10 +191,10 @@ Tidak ada fitur "lupa password" lewat email (belum ada layanan email). Pemulihan
 
 ```bash
 cd backend
-npm run user:create-owner -- --username=pemilik --name="Pemilik Coffee Service"
+npm run user:create-owner -- --username=<username> --name="<nama pemilik>"
 ```
 
-Perintah ini menimpa password akun `pemilik` dengan password baru yang dicetak di terminal. Tidak menghapus data apa pun.
+Perintah ini menimpa password akun tersebut dengan password baru yang dicetak di terminal. Tidak menghapus data apa pun.
 
 Kalau semua akun OWNER tidak bisa diakses, jalankan perintah yang sama dengan username baru, lalu nonaktifkan akun lama lewat aplikasi.
 
