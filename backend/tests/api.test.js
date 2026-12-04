@@ -33,6 +33,10 @@ describe('API tanpa database', () => {
     expect(res.body.errors.password).toBe('Password wajib diisi');
   });
 
+  it('kategori tanpa token -> 401', async () => {
+    expect((await request(app).get('/api/v1/categories')).status).toBe(401);
+  });
+
   it('JSON rusak -> 400', async () => {
     const res = await request(app).post('/api/v1/auth/login').set('Content-Type', 'application/json').send('{"a":');
     expect(res.status).toBe(400);
@@ -48,6 +52,7 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
   let kasir;
   let owner;
   let product;
+  let kopi;
   const auth = (u) => ({ Authorization: `Bearer ${signToken(u)}` });
   const today = todayKey();
 
@@ -55,14 +60,16 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     await prisma.$connect();
     owner = await prisma.user.upsert({ where: { username: 'test_owner' }, update: { active: true }, create: { name: 'Test Owner', username: 'test_owner', role: 'OWNER', passwordHash: 'x' } });
     kasir = await prisma.user.upsert({ where: { username: 'test_kasir' }, update: { active: true }, create: { name: 'Test Kasir', username: 'test_kasir', role: 'KASIR', passwordHash: 'x' } });
-    product = await prisma.product.upsert({ where: { name: 'Test Kopi' }, update: { isActive: true, price: 18000, hpp: 7000 }, create: { name: 'Test Kopi', category: 'KOPI', price: 18000, hpp: 7000 } });
+    kopi = await prisma.category.upsert({ where: { name: 'test-Kopi' }, update: {}, create: { name: 'test-Kopi', color: '#6f4e37' } });
+    product = await prisma.product.upsert({ where: { name: 'Test Kopi' }, update: { isActive: true, price: 18000, hpp: 7000, categoryId: kopi.id }, create: { name: 'Test Kopi', categoryId: kopi.id, price: 18000, hpp: 7000 } });
   });
 
   afterAll(async () => {
     await prisma.transaction.deleteMany({ where: { clientId: { startsWith: 'test-' } } });
     await prisma.cashEntry.deleteMany({ where: { clientId: { startsWith: 'test-' } } });
     await prisma.aiLog.deleteMany({ where: { userId: { in: [owner.id, kasir.id] } } });
-    await prisma.product.deleteMany({ where: { name: 'Test Kopi' } });
+    await prisma.product.deleteMany({ where: { name: { in: ['Test Kopi', 'Test Menu Baru'] } } });
+    await prisma.category.deleteMany({ where: { name: { startsWith: 'test-', mode: 'insensitive' } } });
     // pakai id, bukan username: tes ubah-username bisa meninggalkan nama lain bila gagal di tengah
     await prisma.user.deleteMany({ where: { id: { in: [owner.id, kasir.id] } } });
     await prisma.$disconnect();
@@ -186,6 +193,59 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     const ownerHarian = await request(app).get(`/api/v1/reports/daily?date=${today}`).set(auth(owner));
     expect(ownerHarian.body.data.totals.hpp).toBeDefined();
     expect(ownerHarian.body.data.totals.grossProfit).toBeDefined();
+  });
+
+  it('kategori: owner tambah, ubah warna, dipakai menu, tampil sebagai tag', async () => {
+    const add = await request(app).post('/api/v1/categories').set(auth(owner)).send({ name: 'test-Musiman', color: '#AA3377' });
+    expect(add.status).toBe(201);
+    expect(add.body.data.category.color).toBe('#aa3377'); // disimpan huruf kecil
+    const catId = add.body.data.category.id;
+
+    const dobel = await request(app).post('/api/v1/categories').set(auth(owner)).send({ name: 'TEST-musiman', color: '#000000' });
+    expect(dobel.status).toBe(409);
+    expect(dobel.body.errors.name).toMatch(/sudah dipakai/);
+
+    const salah = await request(app).post('/api/v1/categories').set(auth(owner)).send({ name: 'test-X1', color: 'merah' });
+    expect(salah.status).toBe(422);
+
+    const ubah = await request(app).put(`/api/v1/categories/${catId}`).set(auth(owner)).send({ name: 'test-Musim Hujan', color: '#0f766e' });
+    expect(ubah.status).toBe(200);
+    expect(ubah.body.data.category).toMatchObject({ name: 'test-Musim Hujan', color: '#0f766e', productCount: 0 });
+
+    const menu = await request(app).post('/api/v1/products').set(auth(owner))
+      .send({ name: 'Test Menu Baru', categoryId: catId, price: 20000, hpp: 8000 });
+    expect(menu.status).toBe(201);
+    expect(menu.body.data.product.category).toMatchObject({ id: catId, name: 'test-Musim Hujan', color: '#0f766e' });
+    expect(menu.body.data.product.legacyCategory).toBeUndefined();
+
+    const list = await request(app).get('/api/v1/products').set(auth(kasir));
+    const row = list.body.data.products.find((p) => p.name === 'Test Menu Baru');
+    expect(row.category.name).toBe('test-Musim Hujan');
+    expect(row.legacyCategory).toBeUndefined();
+
+    const tanpaKategori = await request(app).post('/api/v1/products').set(auth(owner))
+      .send({ name: 'Test Menu Lain', categoryId: 999999, price: 20000, hpp: 8000 });
+    expect(tanpaKategori.status).toBe(422);
+
+    // Masih dipakai menu -> tidak boleh dihapus
+    const hapus = await request(app).delete(`/api/v1/categories/${catId}`).set(auth(owner));
+    expect(hapus.status).toBe(409);
+    expect(hapus.body.message).toMatch(/masih dipakai 1 menu/);
+  });
+
+  it('kategori: kasir bisa melihat, tetapi tidak bisa menambah/mengubah/menghapus', async () => {
+    const list = await request(app).get('/api/v1/categories').set(auth(kasir));
+    expect(list.status).toBe(200);
+    expect(list.body.data.categories.some((c) => c.id === kopi.id)).toBe(true);
+    expect((await request(app).post('/api/v1/categories').set(auth(kasir)).send({ name: 'test-Kasir', color: '#000000' })).status).toBe(403);
+    expect((await request(app).put(`/api/v1/categories/${kopi.id}`).set(auth(kasir)).send({ name: 'test-Kopi', color: '#000000' })).status).toBe(403);
+    expect((await request(app).delete(`/api/v1/categories/${kopi.id}`).set(auth(kasir))).status).toBe(403);
+  });
+
+  it('kategori kosong bisa dihapus', async () => {
+    const add = await request(app).post('/api/v1/categories').set(auth(owner)).send({ name: 'test-Kosong', color: '#123456' });
+    const del = await request(app).delete(`/api/v1/categories/${add.body.data.category.id}`).set(auth(owner));
+    expect(del.status).toBe(200);
   });
 
   it('kasir tidak boleh akses rekap periode / export (403)', async () => {

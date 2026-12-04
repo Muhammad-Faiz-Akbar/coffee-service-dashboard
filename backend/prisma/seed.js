@@ -13,7 +13,7 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
-import { MONTHLY_QTY, PRODUCTS, generateTransactions } from './seedData.js';
+import { DEFAULT_CATEGORIES, MONTHLY_QTY, PRODUCTS, generateTransactions } from './seedData.js';
 import { guardDb } from '../scripts/lib/db-guard.mjs';
 
 const prisma = new PrismaClient();
@@ -58,8 +58,16 @@ async function main() {
   }
 
   console.log('→ Menu (18 item)');
-  for (const [i, p] of PRODUCTS.entries()) {
-    await prisma.product.upsert({ where: { name: p.name }, update: {}, create: { ...p, sortOrder: i + 1 } });
+  const categoryId = {};
+  for (const { key, ...c } of DEFAULT_CATEGORIES) {
+    categoryId[key] = (await prisma.category.upsert({ where: { name: c.name }, update: {}, create: c })).id;
+  }
+  for (const [i, { category, ...p }] of PRODUCTS.entries()) {
+    await prisma.product.upsert({
+      where: { name: p.name },
+      update: {},
+      create: { ...p, categoryId: categoryId[category], legacyCategory: category, sortOrder: i + 1 },
+    });
   }
 
   if (args.has('--no-transactions')) return;

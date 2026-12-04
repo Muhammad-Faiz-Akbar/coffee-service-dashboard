@@ -89,13 +89,26 @@ Token berlaku 7 hari (`JWT_EXPIRES_IN`). Payload: `{ id, role }` dengan `role` =
 
 | Metode | Path | Akses | Catatan |
 |---|---|---|---|
-| GET | `/products` | semua (login) | daftar menu + `price`, `hpp`, `hasImage`, `imageVersion` |
-| POST | `/products` | OWNER | `{name, category, price, hpp, isActive?, sortOrder?}` |
+| GET | `/products` | semua (login) | daftar menu + `price`, `hpp`, `hasImage`, `imageVersion`, `categoryId`, `category: {id, name, color, sortOrder}` |
+| POST | `/products` | OWNER | `{name, categoryId, price, hpp, isActive?, sortOrder?}` — `categoryId` harus ada, bila tidak 422 |
 | PUT | `/products/:id` | OWNER | ubah nama/kategori/harga/HPP/status aktif (body lengkap) |
 | DELETE | `/products/:id` | OWNER | nonaktifkan (bukan hapus permanen) |
 | GET | `/products/:id/image` | **publik** | byte foto menu. Tanpa token karena `<img src>` tidak bisa mengirim header |
 | POST | `/products/:id/image` | OWNER | `{dataUrl}` JPEG/PNG/WebP, maks 500 KB setelah decode |
 | DELETE | `/products/:id/image` | OWNER | hapus foto |
+
+### 3.2a Kategori menu
+
+| Metode | Path | Akses | Catatan |
+|---|---|---|---|
+| GET | `/categories` | semua (login) | `{id, name, color, sortOrder, productCount}`, urut `sortOrder` lalu nama |
+| POST | `/categories` | OWNER | `{name (2–30), color: "#rrggbb", sortOrder?}`; tanpa `sortOrder` ditaruh paling akhir |
+| PUT | `/categories/:id` | OWNER | ubah nama/warna (body lengkap) |
+| DELETE | `/categories/:id` | OWNER | hanya bila tidak dipakai menu; bila dipakai → **409** |
+
+- Nama unik tanpa membedakan huruf besar/kecil (`Kopi` = `kopi`) → **409** dengan `errors.name`.
+- Warna disimpan huruf kecil. Frontend memilih teks putih/gelap otomatis sesuai kontras.
+- Sebelum 5 Des 2026 kategori berupa enum `KOPI | NON_KOPI | TAMBAHAN`. Migrasi `20261205000000_product_categories` mengubahnya menjadi baris `Kopi`, `Non-Kopi`, `Tambahan`. Kolom enum lama (`Product.category`) masih ada di database tetapi tidak dipakai dan tidak dikirim ke klien.
 
 **Catatan `hpp`:** `hpp` **hanya** dikirim ke pemanggil dengan peran OWNER. Untuk KASIR, `hpp` tidak ada di respons `GET /products` dan tidak ada `hpp`/`grossProfit`/`unitHpp` di `GET /reports/daily`. Angka yang kasir butuhkan (harga jual, penjualan, pengeluaran, saldo, jumlah transaksi, cup, rata-rata, metode bayar) tetap dikirim.
 
@@ -189,7 +202,7 @@ Swagger interaktif: `GET /docs` · OpenAPI: `GET /openapi.json`
 {
   "today": { "date": "2026-12-04", "totals": {...}, "top_products": [...], "expense_by_category": [...] },
   "this_month": { "totals": {...}, "top_products": [...], "expense_by_category": [...] },
-  "menu": [ { "name": "Ice Sanger Cees", "price": 18000, "category": "KOPI" } ]
+  "menu": [ { "name": "Ice Sanger Cees", "price": 18000, "category": "Kopi" } ]
 }
 ```
 
@@ -231,6 +244,7 @@ Perilaku POST:
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| 1.3 | 2026-12-05 | Kategori menu diatur pemilik (`/categories`, nama + warna); produk memakai `categoryId` |
 | 1.2 | 2026-12-04 | Foto menu (`GET/POST/DELETE /products/:id/image`), `hasImage` di daftar produk, koreksi catatan `hpp` |
 | 1.1 | 2026-12-03 | RAG, sentimen, intent 6 kelas, webhook WhatsApp |
 

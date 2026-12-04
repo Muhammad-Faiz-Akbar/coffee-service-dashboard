@@ -134,8 +134,10 @@ export function SyncProvider({ children }) {
       if (failures >= 3) setMode('polling');
     });
     socket.on('data:changed', (evt) => {
-      if (evt.kind === 'product') queryClient.invalidateQueries({ queryKey: ['products'] });
-      else refreshAll();
+      if (evt.kind === 'product') {
+        queryClient.invalidateQueries({ queryKey: ['products'] });
+        queryClient.invalidateQueries({ queryKey: ['categories'] });
+      } else refreshAll();
     });
     return () => socket.disconnect();
   }, [token, mode, flush, refreshAll, queryClient]);

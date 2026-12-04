@@ -44,6 +44,9 @@ Layanan Gen AI **hanya dipanggil dari backend**, tidak langsung dari frontend.
 | **Asisten AI + RAG** | Pemilik | Intent classifier **terlatih** (6 intent, macro F1 0,94 pada data uji) + retrieval 28 chunk pengetahuan (FAISS) + guardrail. Jawaban menampilkan sumber & label sentimen. |
 | **Sentimen keluhan** | Pemilik | Keluhan pelanggan ditandai positif/negatif (model 2 kelas, macro F1 0,92) agar bisa diprioritaskan. |
 | **Asisten via WhatsApp** | Pemilik | Webhook WhatsApp Cloud API: tanya angka penjualan/menu langsung dari HP, dibatasi hanya nomor pemilik. |
+| **Aplikasi terpasang (PWA)** | Kasir, Pemilik | Bisa dipasang ke layar utama HP/laptop dari browser (banner *Pasang aplikasi*; iPhone lewat Safari → *Tambahkan ke Layar Utama*). Tampilan tetap terbuka saat sinyal putus; data API tidak disimpan di cache. |
+| **Tema warna** | Kasir, Pemilik | Biru (warna logo, bawaan) atau Cokelat, dipilih per perangkat. |
+| **Kategori menu** | Pemilik (atur), Kasir (filter) | Pemilik menambah/mengubah kategori beserta warnanya langsung dari dropdown di form menu. Kategori tampil sebagai tag berwarna di daftar menu dan kartu kasir, juga jadi filter di halaman Penjualan. |
 
 ### Rumus keuangan
 - **Total pemasukan** = penjualan menu + pemasukan lain
@@ -242,4 +245,5 @@ Forecasting penjualan memakai **baseline** (rata-rata × faktor hari), sehingga 
 - Menu, HPP, harga jual, qty bulanan, dan biaya operasional berasal dari file UMKM `PERHITUNGAN PENDAPTAN CEES-1.xlsx` (data primer, tanpa identitas pelanggan).
 - **Transaksi harian pada seed adalah DATA DUMMY.** Data ini dibangkitkan dengan membagi qty bulanan Excel ke hari-hari dalam bulan itu (generator deterministik di `backend/prisma/seedData.js`). Setiap transaksi diberi catatan *"Data dummy"*. Keterbatasannya: jam dan komposisi per transaksi adalah simulasi, tetapi total bulanan sama dengan Excel.
 - Tahun data diasumsikan 2026. Data November parsial dan disebar ke tanggal 1–12.
+- **Database produksi sejak 4 Des 2026 berisi transaksi asli** 1–4 Des 2026 yang diimpor dari struk POS (36 transaksi, Rp1.171.000, sama dengan baris Total di Excel struk). Data dummy dan sisa uji sudah dibersihkan dari produksi; data dummy kini hanya dipakai di database pengembangan lewat seed. Dua menu baru dari struk (Kopi Coklat, Ice Coklat Cees) memakai **HPP estimasi** yang masih perlu dikonfirmasi pemilik.
 - Library: Express, Prisma, Joi, Socket.IO, ExcelJS, React, Vite, Tailwind CSS, TanStack Query, Recharts, lucide-react, FastAPI, google-genai.

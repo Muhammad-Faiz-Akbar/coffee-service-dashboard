@@ -7,6 +7,7 @@ import { ownerOnly, requireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import authRoutes from './routes/auth.js';
 import productRoutes, { getProductImage } from './routes/products.js';
+import categoryRoutes from './routes/categories.js';
 import transactionRoutes from './routes/transactions.js';
 import cashRoutes from './routes/cashEntries.js';
 import reportRoutes from './routes/reports.js';
@@ -46,6 +47,7 @@ export function createApp() {
   // Authorization. Karena itu rutenya dipasang sebelum middleware auth.
   v1.get('/products/:id/image', ...getProductImage);
   v1.use('/products', requireAuth, productRoutes);
+  v1.use('/categories', requireAuth, categoryRoutes);
   v1.use('/transactions', requireAuth, transactionRoutes);
   v1.use('/cash-entries', requireAuth, cashRoutes);
   v1.use('/reports', requireAuth, reportRoutes);

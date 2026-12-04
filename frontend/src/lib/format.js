@@ -17,7 +17,6 @@ export function rupiahShort(n) {
 export const parseNumber = (s) => Number(String(s).replace(/[^\d]/g, '')) || 0;
 
 export const PAYMENT_LABEL = { TUNAI: 'Tunai', QRIS: 'QRIS', TRANSFER: 'Transfer' };
-export const CATEGORY_LABEL = { KOPI: 'Kopi', NON_KOPI: 'Non-Kopi', TAMBAHAN: 'Tambahan' };
 
 export function pct(v) {
   if (v === null || v === undefined) return null;

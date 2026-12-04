@@ -9,7 +9,8 @@ const router = Router();
 
 const productBody = J.object({
   name: J.string().trim().min(2).max(60).required().label('Nama menu'),
-  category: J.string().valid('KOPI', 'NON_KOPI', 'TAMBAHAN').required().label('Kategori'),
+  categoryId: J.number().integer().positive().required().label('Kategori')
+    .messages({ 'any.required': 'Pilih kategori' }),
   price: J.number().integer().min(0).max(10_000_000).required().label('Harga jual'),
   hpp: J.number().integer().min(0).max(10_000_000).required().label('HPP'),
   isActive: J.boolean().default(true).label('Status aktif'),
@@ -18,6 +19,16 @@ const productBody = J.object({
 
 const idParam = J.object({ id: J.number().integer().positive().required().label('ID') });
 
+const CATEGORY_SELECT = { select: { id: true, name: true, color: true, sortOrder: true } };
+
+async function assertCategory(categoryId) {
+  const found = await prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } });
+  if (!found) throw unprocessable('Kategori tidak ditemukan. Muat ulang halaman.', { categoryId: 'Kategori tidak ditemukan' });
+}
+
+// Kolom gambar dan kolom kategori lama tidak pernah dikirim ke klien.
+const publicProduct = ({ imageData, legacyCategory, ...p }) => p;
+
 router.get(
   '/',
   validate({ query: J.object({ includeInactive: J.boolean().default(false) }) }),
@@ -25,13 +36,14 @@ router.get(
     const rows = await prisma.product.findMany({
       where: req.valid.query.includeInactive ? {} : { isActive: true },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      include: { category: CATEGORY_SELECT },
     });
     // imageData tidak ikut daftar (bisa ratusan KB per menu). Klien hanya perlu
     // tahu apakah fotonya ada, lalu mengambil lewat /products/:id/image.
     // hpp hanya untuk OWNER: kasir tidak perlu margin untuk mencatat penjualan,
     // dan sebelumnya nilai ini bisa dibaca lewat DevTools.
     const isOwner = req.user?.role === 'OWNER';
-    const products = rows.map(({ imageData, hpp, ...p }) => ({
+    const products = rows.map(({ imageData, legacyCategory, hpp, ...p }) => ({
       ...p,
       ...(isOwner ? { hpp } : {}),
       hasImage: Boolean(imageData),
@@ -45,7 +57,8 @@ router.post(
   ownerOnly,
   validate({ body: productBody }),
   asyncHandler(async (req, res) => {
-    const product = await prisma.product.create({ data: req.valid.body });
+    await assertCategory(req.valid.body.categoryId);
+    const product = publicProduct(await prisma.product.create({ data: req.valid.body, include: { category: CATEGORY_SELECT } }));
     emitChange('product');
     res.status(201).json({ status: 'success', message: 'Menu berhasil ditambahkan.', data: { product } });
   }),
@@ -59,7 +72,8 @@ router.put(
     const { id } = req.valid.params;
     const exists = await prisma.product.findUnique({ where: { id } });
     if (!exists) throw notFound('Menu tidak ditemukan.');
-    const product = await prisma.product.update({ where: { id }, data: req.valid.body });
+    await assertCategory(req.valid.body.categoryId);
+    const product = publicProduct(await prisma.product.update({ where: { id }, data: req.valid.body, include: { category: CATEGORY_SELECT } }));
     emitChange('product');
     res.json({ status: 'success', message: 'Menu berhasil diperbarui.', data: { product } });
   }),

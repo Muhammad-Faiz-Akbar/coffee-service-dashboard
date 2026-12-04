@@ -10,11 +10,11 @@ Aplikasi kasir & rekap Coffee Service sudah jalan (Full-Stack 20/22, Data Scienc
 
 | Hal | Status |
 |---|---|
-| Tes backend | 31 lulus, 9 di-skip (butuh DB) |
+| Tes backend | 31 lulus, 14 di-skip (butuh DB) |
 | Tes ai-service | 44 lulus |
 | Build frontend | sukses (`npm run build`) |
 | Checklist Gen AI | 16 ✅ / 3 ⚠️ / 0 ❌ |
-| Yang belum: deploy | ai-service di Vercel **masih kode lama**, `GEMINI_API_KEY` belum ada |
+| Deploy | ai-service v1.1.0 live dengan Gemini 2.5 Flash _(diperbarui 4 Des malam; tabel di bawah ini status awal hari)_ |
 
 Tiga sisa ⚠️ itu **bukan kode**: kredensial Gemini, kredensial WhatsApp, dan urutan dokumen kontrak. Semua pekerjaan kode sudah selesai dan teruji.
 
@@ -188,18 +188,18 @@ Kalau hanya mengandalkan model, pertanyaan seperti "siapa presiden" bisa lolos s
 
 | Item | Kenapa belum | Perkiraan usaha |
 |---|---|---|
-| Deploy ai-service + `GEMINI_API_KEY` | butuh akses dashboard Vercel | 15 menit |
+| ~~Deploy ai-service + `GEMINI_API_KEY`~~ | ✅ selesai | — |
 | Pindah project ke akun Vercel UMKM | butuh token dari pemilik akun lama | 30 menit — panduan: `docs/DEPLOY-MIGRATION.md` |
-| Go-live data (hapus dummy, impor asli) | menunggu keputusan UMKM | 1–2 jam — panduan: `docs/GO-LIVE-DATA.md` |
+| ~~Go-live data~~ | ✅ 36 transaksi asli 1–4 Des diimpor; HPP 2 menu baru masih estimasi | — |
 | **Laporan Kemajuan (formulir individu)** | **jatuh tempo 6 Des 2026 23.59 WIB** | 30 menit per orang |
 | **Mentoring Advisor via platform** | wajib 1×, batas 13 Des 2026 | booking + 1 sesi |
-| **Project Brief + 4 deliverable lain** | belum ada | lihat `docs/SUBMISSION-CHECKLIST.md` |
-| **Pisahkan database dev dari produksi** | sebelum UMKM mencatat data nyata | 30 menit — `docs/STAGING-SETUP.md` |
+| **Project Brief + 4 deliverable lain** | draf ada di `docs/`; butuh template, desain, rekaman | lihat `docs/SUBMISSION-CHECKLIST.md` |
+| ~~Pisahkan database dev dari produksi~~ | ✅ selesai | — |
 | **Cetak panduan kasir** | sebelum serah terima | `docs/Panduan Kasir - A26-CS276.pdf` |
 | Nomor WhatsApp Meta | butuh akun Meta + nomor uji | 1–2 jam (kebanyakan verifikasi) |
-| Data demo sampai hari ini | data dummy berhenti 12 Nov | 1 jam |
+| ~~Data demo sampai hari ini~~ | tidak perlu lagi: produksi berisi data asli | — |
 | Index embedding Gemini | butuh API key dulu | 10 menit setelah key ada |
-| Tes frontend + CI | belum sempat, prioritas di bawah | 3–4 jam |
+| ~~Tes frontend + CI~~ | ✅ 31 tes, 3 job CI | — |
 | Mockup/wireframe | tidak ada artefaknya di repo | — |
 
 ---
