@@ -146,7 +146,7 @@ Nilai tambah, bukan penghalang kelulusan.
 
 | Risiko | Dampak | Tindakan |
 |---|---|---|
-| **`connection_limit` di Vercel salah** | Diukur 4 Des dengan nilai 15: 30 permintaan bersamaan → **11 gagal 503** (`db: down`). `connection_limit` = koneksi **per instance**, bukan batas total; 15 ÷ nilai = jumlah instance yang bisa hidup | Set ke `connection_limit=1&pool_timeout=15` lalu redeploy — 5 menit. Rincian + tabel: `DEPLOY-MIGRATION.md` |
+| **Database bisa terkunci total saat demo** | Session pooler 5432 + instance Vercel yang hangat menghabiskan 15 koneksi Supabase. Diukur 4 Des: 30 bersamaan → 11 gagal; sesudahnya **satu permintaan pun gagal** selama beberapa menit | Pindahkan runtime ke **transaction pooler 6543** (`?pgbouncer=true&connection_limit=1`), `DIRECT_URL` tetap 5432. Rincian + angka: `DEPLOY-MIGRATION.md` §3.1a |
 | **HPP terbaca kasir lewat API** | kasir bisa lihat margin lewat DevTools | Perbaiki, atau jangan diklaim "sudah dibatasi" |
 | **Data asli belum masuk** | dashboard "hari ini" menampilkan Rp 0 saat demo | Catat 5–10 transaksi nyata sebelum demo, atau jelaskan sebagai data contoh |
 | **Izin data UMKM** | melanggar larangan Main Quest | Siapkan surat/izin tertulis pemilik untuk Excel dan nama |
