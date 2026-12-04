@@ -14,6 +14,7 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 import { MONTHLY_QTY, PRODUCTS, generateTransactions } from './seedData.js';
+import { guardDb } from '../scripts/lib/db-guard.mjs';
 
 const prisma = new PrismaClient();
 const args = new Set(process.argv.slice(2));
@@ -30,6 +31,9 @@ function generatePassword(length = 16) {
 }
 
 async function main() {
+  // --reset menghapus data seed lama; itu berbahaya di database produksi.
+  await guardDb({ action: 'menjalankan seed', destructive: args.has('--reset') });
+
   const seedPassword = process.env.SEED_PASSWORD || generatePassword();
   let owner;
   let kasir;
