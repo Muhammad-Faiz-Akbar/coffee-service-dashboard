@@ -136,7 +136,7 @@ Token berlaku 7 hari (`JWT_EXPIRES_IN`). Payload: `{ id, role }` dengan `role` =
 
 | Metode | Path | Akses | Catatan |
 |---|---|---|---|
-| GET | `/settings/receipt` | semua (login) | `{storeName, address, phone, footer, showCashier}`; nilai bawaan bila belum pernah diatur |
+| GET | `/settings/receipt` | semua (login) | `{storeName, address, phone, footer, showLogo, logo}`; `logo` = data URL PNG hitam-putih (maks ±110 KB) atau `null` untuk logo bawaan; nilai bawaan bila belum pernah diatur |
 | PUT | `/settings/receipt` | OWNER | body lengkap; `storeName` 2–32 karakter (muat di kertas 58 mm) |
 
 `POST /transactions` menerima `paidAmount` (opsional, uang diterima). Nilainya hanya disimpan bila metode **TUNAI** dan tidak kurang dari total; selain itu `null`. Semua respons transaksi memuat `paidAmount` supaya kembalian tampil saat struk dicetak ulang.

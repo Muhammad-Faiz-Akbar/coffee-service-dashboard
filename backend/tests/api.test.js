@@ -268,10 +268,10 @@ describe.runIf(RUN_DB)('API dengan database (integrasi)', { timeout: 30000 }, ()
     expect(awal.body.data.receipt.storeName).toBe('Coffee Service');
 
     const ubah = await request(app).put('/api/v1/settings/receipt').set(auth(owner))
-      .send({ storeName: 'Coffee Service Cees', address: 'Jl. Contoh No. 1', phone: '', footer: 'Sampai jumpa!', showCashier: false });
+      .send({ storeName: 'Coffee Service Cees', address: 'Jl. Contoh No. 1', phone: '', footer: 'Sampai jumpa!', showLogo: false, logo: 'data:image/png;base64,iVBORw0KGgo=' });
     expect(ubah.status).toBe(200);
     const baca = await request(app).get('/api/v1/settings/receipt').set(auth(kasir));
-    expect(baca.body.data.receipt).toMatchObject({ storeName: 'Coffee Service Cees', footer: 'Sampai jumpa!', showCashier: false });
+    expect(baca.body.data.receipt).toMatchObject({ storeName: 'Coffee Service Cees', footer: 'Sampai jumpa!', showLogo: false, logo: 'data:image/png;base64,iVBORw0KGgo=' });
 
     expect((await request(app).put('/api/v1/settings/receipt').set(auth(kasir)).send({ storeName: 'X Toko' })).status).toBe(403);
     expect((await request(app).put('/api/v1/settings/receipt').set(auth(owner)).send({ storeName: '' })).status).toBe(422);

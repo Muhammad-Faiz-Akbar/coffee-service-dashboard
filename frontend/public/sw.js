@@ -2,8 +2,8 @@
 // terbuka saat sinyal putus. Hanya file aplikasi (HTML/JS/CSS/ikon) yang disimpan.
 // Data dari API (domain lain) TIDAK pernah disimpan di sini, jadi angka penjualan
 // selalu diambil langsung dari server. Transaksi saat offline ditangani antrean di aplikasi.
-const VERSION = 'cs-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
+const VERSION = 'cs-v2';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/receipt-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
