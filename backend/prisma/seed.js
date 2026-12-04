@@ -1,8 +1,16 @@
-// Seed database: akun demo, menu dari Excel UMKM, dan transaksi DUMMY Agustus–12 November 2026.
+// Seed database: akun, menu dari Excel UMKM, dan transaksi DUMMY Agustus–12 November 2026.
 // Jalankan: npm run db:seed            (aman diulang; data seed lama tidak diduplikasi)
 //           npm run db:seed -- --reset (hapus data seed lama lalu buat ulang)
 //           npm run db:seed -- --no-transactions (hanya akun + menu, untuk pemakaian nyata)
+//           npm run db:seed -- --skip-users (jangan sentuh akun sama sekali)
+//
+// PENTING soal password: akun seed TIDAK lagi memakai password yang tertulis di
+// dokumentasi. Password dibuat acak dan dicetak sekali di akhir, atau diambil dari
+// SEED_PASSWORD bila variabel itu diisi. Alasannya: repo ini publik, jadi password
+// tetap seperti "owner123" berarti siapa pun yang membaca README bisa masuk.
+// Untuk membuat akun pemilik sungguhan, pakai `npm run user:create-owner`.
 
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 import { MONTHLY_QTY, PRODUCTS, generateTransactions } from './seedData.js';
@@ -11,20 +19,39 @@ const prisma = new PrismaClient();
 const args = new Set(process.argv.slice(2));
 const SEED_NOTE = 'Data dummy (dibangkitkan dari rekap bulanan Excel UMKM)';
 
+// Tanpa karakter yang mudah tertukar saat diketik di HP: 0/O, 1/l/I
+const ALPHABET = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function generatePassword(length = 16) {
+  const bytes = crypto.randomBytes(length);
+  let out = '';
+  for (let i = 0; i < length; i += 1) out += ALPHABET[bytes[i] % ALPHABET.length];
+  return out.match(/.{1,4}/g).join('-');
+}
+
 async function main() {
-  console.log('→ Akun demo');
-  const [owner, kasir] = await Promise.all([
-    prisma.user.upsert({
-      where: { username: 'owner' },
-      update: {},
-      create: { name: 'Rahmat (Owner)', username: 'owner', role: 'OWNER', passwordHash: await bcrypt.hash('owner123', 10) },
-    }),
-    prisma.user.upsert({
-      where: { username: 'kasir' },
-      update: {},
-      create: { name: 'Kasir 1', username: 'kasir', role: 'KASIR', passwordHash: await bcrypt.hash('kasir123', 10) },
-    }),
-  ]);
+  const seedPassword = process.env.SEED_PASSWORD || generatePassword();
+  let owner;
+  let kasir;
+  if (args.has('--skip-users')) {
+    console.log('→ Akun dilewati (--skip-users)');
+    owner = await prisma.user.findFirst({ where: { role: 'OWNER' } });
+    kasir = await prisma.user.findFirst({ where: { role: 'KASIR' } });
+  } else {
+    console.log('→ Akun seed');
+    [owner, kasir] = await Promise.all([
+      prisma.user.upsert({
+        where: { username: 'owner' },
+        update: {},
+        create: { name: 'Rahmat (Owner)', username: 'owner', role: 'OWNER', passwordHash: await bcrypt.hash(seedPassword, 10) },
+      }),
+      prisma.user.upsert({
+        where: { username: 'kasir' },
+        update: {},
+        create: { name: 'Kasir 1', username: 'kasir', role: 'KASIR', passwordHash: await bcrypt.hash(seedPassword, 10) },
+      }),
+    ]);
+  }
 
   console.log('→ Menu (18 item)');
   for (const [i, p] of PRODUCTS.entries()) {
@@ -39,6 +66,12 @@ async function main() {
     await prisma.cashEntry.deleteMany({ where: { clientId: { startsWith: 'seed-' } } });
   } else if (await prisma.transaction.count({ where: { clientId: { startsWith: 'seed-' } } })) {
     console.log('✓ Data transaksi seed sudah ada (pakai --reset untuk membuat ulang).');
+    return;
+  }
+
+  if (!kasir || !owner) {
+    console.error('✗ Transaksi seed butuh akun KASIR dan OWNER. Jalankan tanpa --skip-users.');
+    process.exitCode = 1;
     return;
   }
 
@@ -100,7 +133,13 @@ async function main() {
   })));
   await prisma.cashEntry.createMany({ data: cashRows, skipDuplicates: true });
 
-  console.log('✓ Seed selesai. Login demo: owner/owner123 dan kasir/kasir123');
+  console.log('✓ Seed selesai.');
+  if (!args.has('--skip-users')) {
+    console.log(`  Username : owner (OWNER) dan kasir (KASIR)`);
+    console.log(`  Password : ${seedPassword}${process.env.SEED_PASSWORD ? ' (dari SEED_PASSWORD)' : ' (dibuat acak)'}`);
+    console.log('  Password ini hanya tampil sekarang. Untuk akun pemilik sungguhan:');
+    console.log('  npm run user:create-owner -- --username=<nama> --name="<nama lengkap>" --remove-demos --yes');
+  }
 }
 
 main()

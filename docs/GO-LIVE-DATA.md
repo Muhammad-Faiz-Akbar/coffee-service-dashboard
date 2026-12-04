@@ -189,11 +189,17 @@ Beberapa hal yang perlu disesuaikan karena data dummy sudah tidak ada:
 | **Prediksi penjualan** | Model dilatih dari data dummy | Latih ulang setelah 4–6 minggu data asli terkumpul (`backend/scripts/export-training-data.js` → `training/prepare_data.py` → `train_forecast.py`) |
 | **Metrik di README** | Masih menyebut data dummy | Update setelah model dilatih ulang |
 | **Menu & HPP** | Masih dari Excel | Cocokkan harga terkini dengan pemilik |
-| **Akun kasir** | Masih `kasir`/`kasir123` | Ganti password lewat halaman Pengguna |
+| **Akun** | Akun demo sudah dihapus | Buat akun karyawan lewat menu Pengguna — panduan `docs/ACCOUNTS.md` |
 
 ---
 
-## 6. Urutan singkat (ringkasan satu layar)
+## 6. Akun
+
+Akun demo (`owner`, `kasir`) sudah dihapus dan diganti akun pemilik sungguhan. Pemilik bisa membuat akun karyawan, mengganti password siapa pun, mengubah peran, dan menonaktifkan akun. Panduan: `docs/ACCOUNTS.md`.
+
+---
+
+## 7. Urutan singkat (ringkasan satu layar)
 
 ```
 1. Export Excel semua data          ← WAJIB, ini satu-satunya backup
@@ -208,7 +214,7 @@ Beberapa hal yang perlu disesuaikan karena data dummy sudah tidak ada:
 
 ---
 
-## 7. Kalau ada yang salah
+## 8. Kalau ada yang salah
 
 | Gejala | Penyebab | Solusi |
 |---|---|---|

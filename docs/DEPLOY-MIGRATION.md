@@ -312,7 +312,7 @@ Konsekuensi: URL berubah, `README.md` dan tautan di PR perlu diperbarui.
 - [ ] `DATABASE_URL` & `DIRECT_URL` di Vercel menunjuk Supabase **baru**
 - [ ] `JWT_SECRET` sudah diganti
 - [ ] `scripts/verify-deployment.sh` → exit code 0
-- [ ] Login `owner`/`owner123` dan `kasir`/`kasir123` berhasil di URL baru
+- [ ] Login akun pemilik berhasil di URL baru (akun dibuat dengan `npm run user:create-owner`)
 - [ ] Dashboard menampilkan angka, bukan Rp 0
 - [ ] Asisten AI menjawab dan menampilkan sumber RAG
 - [ ] Token Vercel sementara dari §4.1 sudah **di-revoke**

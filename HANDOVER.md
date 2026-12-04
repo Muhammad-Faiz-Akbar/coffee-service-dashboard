@@ -113,7 +113,7 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
-Login demo: `owner / owner123` (pemilik), `kasir / kasir123`.
+Akun: tidak ada password default. Buat pemilik dengan `npm run user:create-owner -- --username=<nama> --name="<nama>"` (password dicetak sekali). Detail: `docs/ACCOUNTS.md`.
 
 ---
 

@@ -19,7 +19,8 @@
     "db:purge-demo": "node --env-file-if-exists=.env scripts/purge-demo-data.mjs",
     "db:import": "node --env-file-if-exists=.env scripts/import-transactions.mjs",
     "db:report": "node --env-file-if-exists=.env scripts/db-report.mjs",
-    "db:diagnose": "node --env-file-if-exists=.env scripts/diagnose-db.mjs"
+    "db:diagnose": "node --env-file-if-exists=.env scripts/diagnose-db.mjs",
+    "user:create-owner": "node --env-file-if-exists=.env scripts/create-owner.mjs"
   },
   "engines": {
     "node": ">=22.9"
