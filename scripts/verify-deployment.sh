@@ -124,14 +124,26 @@ try: d=json.load(sys.stdin)
 except Exception:
     print('BAD|respons AI bukan JSON'); raise SystemExit(0)
 print('OK|service hidup' if d.get('status')=='ok' else 'BAD|status bukan ok')
+ver = d.get('version')
+# Versi >= 1.1.0 = kode baru (RAG + model terlatih). Kalau field ini tidak ada,
+# yang ter-deploy adalah commit lama, bukan sekadar folder models/ hilang.
+if not ver:
+    print('BAD|deployment masih KODE LAMA (tidak ada field version) -> redeploy dari commit main terbaru')
+elif ver.split('.')[0] == '1' and int(ver.split('.')[1]) < 1:
+    print(f'BAD|deployment versi {ver} = kode lama -> redeploy dari commit main terbaru')
+else:
+    print(f'OK|versi {ver}')
 llm=d.get('llm','?')
 if llm=='fallback-only':
     print('WARN|LLM mode cadangan -> GEMINI_API_KEY belum terbaca')
 else:
     print(f'OK|LLM aktif: {llm}')
 m=d.get('models') or {}
-print('OK|model intent termuat' if m.get('intent') else 'BAD|model intent TIDAK ada (folder models/ tidak ikut deploy)')
-print('OK|model sentimen termuat' if m.get('sentiment') else 'BAD|model sentimen TIDAK ada')
+if 'models' not in d:
+    print('BAD|field models tidak ada (kode lama, bukan masalah folder)')
+else:
+    print('OK|model intent termuat' if m.get('intent') else 'BAD|model intent TIDAK ada (folder models/ tidak ikut deploy)')
+    print('OK|model sentimen termuat' if m.get('sentiment') else 'BAD|model sentimen TIDAK ada')
 r=d.get('rag') or {}
 if r.get('available'):
     print(f\"OK|RAG aktif ({r.get('chunks')} chunk, {r.get('index')}, {r.get('provider')})\")

@@ -205,6 +205,30 @@ Urutannya penting karena tiap project butuh URL project lain:
 
 Langkah 4–5 disebut "(lagi)" karena itu **pass kedua** pada project yang sama, setelah URL frontend/backend diketahui. Bukan project berbeda.
 
+### ⚠️ Jebakan: "Redeploy" bisa membangun ulang commit LAMA
+
+Ini kesalahan paling mahal dan paling sering terjadi.
+
+Tombol **Redeploy** di tab Deployments **membangun ulang deployment yang kamu klik**, termasuk commit lamanya. Kalau kamu menekan Redeploy pada deployment dari 13 November, hasilnya tetap kode 13 November — meskipun `main` sudah berisi kode terbaru. Env var baru akan terbaca, tapi **kode barunya tidak masuk**.
+
+Gejalanya: env var seperti `GEMINI_API_KEY` sudah aktif (LLM jalan), tetapi fitur baru tetap tidak ada.
+
+Cara memastikan kamu membangun commit terbaru:
+
+1. Buka tab **Deployments**.
+2. Lihat kolom **Source** / **Branch** tiap baris. Cari yang **Branch = `main`** dan commit-nya paling baru.
+3. Kalau yang paling atas masih commit lama, jangan pakai Redeploy. Pakai **⋯ → Deploy** atau hubungkan ulang Git lalu push commit baru ke `main` agar Vercel membangun otomatis.
+
+Cara paling aman: **merge PR ke `main`**. Setiap commit baru di `main` memicu build baru dari kode terbaru. Kalau tidak ada build otomatis, berarti project Vercel belum terhubung ke repo Git — sambungkan dulu di **Settings → Git**.
+
+Untuk memverifikasi hasilnya, jangan lihat status "Ready" saja. Panggil endpoint dan periksa field `version`:
+
+```bash
+curl -s https://coffee-service-ai.vercel.app/ | python3 -m json.tool
+```
+
+Kode baru mengembalikan `"version": "1.1.0"` beserta `models` dan `rag`. Kode lama tidak punya field `version` sama sekali.
+
 ### Tabel env var lengkap
 
 **Project `coffee-service-ai`** (Root Directory: `ai-service`)
