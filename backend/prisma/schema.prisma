@@ -61,6 +61,11 @@ model Product {
   hpp       Int // harga pokok penjualan per cup
   isActive  Boolean         @default(true)
   sortOrder Int             @default(0)
+  // Foto menu disimpan sebagai data URL di database (tanpa layanan penyimpanan
+  // tambahan). Kolom ini TIDAK pernah dikirim di daftar produk — hanya lewat
+  // GET /products/:id/image — supaya payload daftar menu tetap kecil.
+  imageData    String?
+  imageVersion DateTime?
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 

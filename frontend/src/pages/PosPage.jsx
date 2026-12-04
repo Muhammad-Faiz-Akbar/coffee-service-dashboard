@@ -13,6 +13,7 @@ import {
   Badge, Button, Card, CardHeader, EmptyState, ErrorState, Modal, Segmented, Skeleton, cx,
 } from '../components/ui';
 import VoidDialog from '../components/VoidDialog';
+import { imageUrlFor } from '../lib/image';
 
 const DRAFT_KEY = 'cs_cart_draft_v1';
 const PRODUCTS_CACHE = 'cs_products_cache_v1';
@@ -274,6 +275,14 @@ export default function PosPage() {
                     qty ? 'border-brand-600 ring-2 ring-brand-200' : 'border-stone-200 hover:border-brand-300',
                   )}
                 >
+                  {p.hasImage && (
+                    <img
+                      src={imageUrlFor(p)}
+                      alt=""
+                      loading="lazy"
+                      className="mb-2 h-20 w-full rounded-xl object-cover"
+                    />
+                  )}
                   <span className="pr-7 text-[15px] font-semibold leading-snug text-stone-900">{p.name}</span>
                   <span className="tabular mt-2 text-sm font-bold text-brand-700">{rupiah(p.price)}</span>
                   {qty > 0 && (

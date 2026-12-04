@@ -89,10 +89,23 @@ Token berlaku 7 hari (`JWT_EXPIRES_IN`). Payload: `{ id, role }` dengan `role` =
 
 | Metode | Path | Akses | Catatan |
 |---|---|---|---|
-| GET | `/products` | semua | daftar menu aktif + `price`, `hpp` (hpp hanya untuk OWNER) |
-| POST | `/products` | OWNER | `{name, category, price, hpp}` |
-| PUT | `/products/:id` | OWNER | ubah harga/HPP/status aktif (body lengkap) |
+| GET | `/products` | semua (login) | daftar menu + `price`, `hpp`, `hasImage`, `imageVersion` |
+| POST | `/products` | OWNER | `{name, category, price, hpp, isActive?, sortOrder?}` |
+| PUT | `/products/:id` | OWNER | ubah nama/kategori/harga/HPP/status aktif (body lengkap) |
 | DELETE | `/products/:id` | OWNER | nonaktifkan (bukan hapus permanen) |
+| GET | `/products/:id/image` | **publik** | byte foto menu. Tanpa token karena `<img src>` tidak bisa mengirim header |
+| POST | `/products/:id/image` | OWNER | `{dataUrl}` JPEG/PNG/WebP, maks 500 KB setelah decode |
+| DELETE | `/products/:id/image` | OWNER | hapus foto |
+
+**Catatan `hpp`:** dokumentasi sebelumnya menyebut HPP hanya untuk OWNER. Itu **tidak benar** — `hpp` masih ikut di respons `GET /products` untuk semua peran. Yang menyembunyikan hanya tampilan (`isOwner`). Celah ini dicatat sebagai P1 di `docs/ACCOUNTS.md` dan `docs/PROGRESS-2026-12-04.md`.
+
+**Catatan foto menu:**
+
+- Disimpan sebagai data URL base64 di kolom `Product.imageData`, jadi tidak perlu layanan penyimpanan tambahan.
+- `imageData` **tidak pernah** ikut di `GET /products` (bisa ratusan KB per menu). Klien hanya menerima `hasImage: true`, lalu memuat `/products/:id/image?v=<imageVersion>`.
+- Endpoint gambar mengirim `Cache-Control: public, max-age=604800`; ganti `?v=` agar cache browser ter-refresh setelah foto diganti.
+- Ukuran maksimum 500 KB setelah decode; frontend memperkecil ke sisi terpanjang 900 px dan menurunkan kualitas JPEG bertahap sampai masuk batas.
+- Batas body JSON global dinaikkan ke 1 MB untuk mengakomodasi data URL (endpoint lain tetap divalidasi per-field).
 
 ### 3.3 Transaksi
 
@@ -215,6 +228,11 @@ Perilaku POST:
 ---
 
 ## 7. Riwayat perubahan
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.2 | 2026-12-04 | Foto menu (`GET/POST/DELETE /products/:id/image`), `hasImage` di daftar produk, koreksi catatan `hpp` |
+| 1.1 | 2026-12-03 | RAG, sentimen, intent 6 kelas, webhook WhatsApp |
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
