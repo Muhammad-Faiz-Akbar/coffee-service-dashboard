@@ -6,6 +6,58 @@ Baca `HANDOVER.md` lebih dulu, lalu `docs/SUBMISSION-CHECKLIST.md` untuk konteks
 
 ---
 
+## Status per 4 Desember 2026 — mulai dari sini
+
+Repo ini sudah berjalan dan live. Jangan membangun ulang apa pun.
+
+| Hal | Nilai |
+|---|---|
+| Aplikasi | https://coffee-service-dashboard.vercel.app |
+| Backend | https://coffee-service-api.vercel.app |
+| AI service | https://coffee-service-ai.vercel.app (v1.1.0) |
+| Pemeriksaan | `./scripts/verify-deployment.sh` → 14 lulus, 0 gagal, 1 peringatan |
+| Tes | backend 45 lulus (`RUN_DB_TESTS=1`) · ai-service 44 lulus · frontend build OK |
+
+**Dua database, jangan tertukar:**
+
+| | Ref | Dipakai |
+|---|---|---|
+| Produksi | `fhsmlcsoedenibglzhwq` | Vercel; akan berisi data penjualan nyata UMKM |
+| Pengembangan | `qxlvieejukaohvyhbvum` | `backend/.env` — tempat Anda bekerja |
+
+`npm run db:which` menunjukkan Anda sedang di mana. Perintah destruktif di produksi diblokir kecuali `--force-prod`.
+
+### Sudah selesai — jangan dikerjakan ulang
+
+- Gen AI: intent 6 kelas, sentimen, RAG 30 chunk, WhatsApp webhook (kode siap)
+- Foto menu: unggah/ganti/hapus, tampil di kasir
+- Akun: ubah nama/username/peran, hapus akun demo
+- **HPP tidak lagi dikirim ke kasir** (Prioritas 1 di bawah sudah dikerjakan)
+- Panduan kasir PDF, pemisahan database, pengaman `db-guard`
+
+### Yang belum — urutan yang disarankan
+
+1. **Tes frontend** (Vitest) — prioritas 2 di bawah
+2. **CI GitHub Actions** — prioritas 3
+3. **README compliance Playbook** — prioritas 4
+4. **Project Brief, slide, naskah video** — prioritas 6 dan 7
+5. **Perbaikan tampilan 390px** — prioritas 9
+
+### Deadline yang mengikat
+
+| Tanggal | Kewajiban |
+|---|---|
+| 6 Des 23.59 | Laporan Kemajuan (formulir individu — bukan tugas Claude) |
+| 13 Des | Mentoring Advisor via platform Dicoding |
+| 20 Des 23.59 | Project Brief + slide + video + ZIP repo + panduan |
+| 22 Des 23.59 | Cut-off MA#4 |
+
+### Kalau ragu
+
+Baca `HANDOVER.md` (peta proyek), `docs/SUBMISSION-CHECKLIST.md` (apa yang kurang), lalu kembali ke sini.
+
+---
+
 ## Aturan main — baca sebelum menyentuh apa pun
 
 1. **Jangan menambah `scikit-learn` atau `scipy` ke `ai-service/requirements.txt`.** Fungsi Vercel dibatasi 250 MB; paket itu ada di `requirements-ml.txt` khusus training. Melanggarnya = deploy gagal.
