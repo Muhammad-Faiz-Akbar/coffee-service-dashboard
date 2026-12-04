@@ -37,11 +37,11 @@ Repo ini sudah berjalan dan live. Jangan membangun ulang apa pun.
 
 ### Yang belum — urutan yang disarankan
 
-1. **Tes frontend** (Vitest) — prioritas 2 di bawah
-2. **CI GitHub Actions** — prioritas 3
-3. **README compliance Playbook** — prioritas 4
-4. **Project Brief, slide, naskah video** — prioritas 6 dan 7
-5. **Perbaikan tampilan 390px** — prioritas 9
+1. ~~**Tes frontend** (Vitest) — prioritas 2~~ ✅ 22 tes di `frontend/src/lib/__tests__/`
+2. ~~**CI GitHub Actions** — prioritas 3~~ ✅ `.github/workflows/ci.yml`
+3. ~~**README compliance Playbook** — prioritas 4~~ ✅ kecuali link Google Drive (menunggu prioritas 5, butuh manusia)
+4. ~~**Project Brief, slide, naskah video** — prioritas 6 dan 7~~ ✅ draft di `docs/PROJECT-BRIEF-DRAFT.md`, `docs/SLIDE-OUTLINE.md`, `docs/VIDEO-SCRIPT.md` (bagian `[DIISI TIM]` butuh manusia)
+5. ~~**Perbaikan tampilan 390px** — prioritas 9~~ ✅ tab grafik Dashboard tidak lagi dobel/meluber; ruang bawah untuk bar keranjang Kasir
 
 ### Deadline yang mengikat
 
@@ -270,9 +270,9 @@ Isi minimal:
 
 ### Kriteria selesai
 
-- [ ] Semua 10 bagian ada
-- [ ] Tidak ada klaim dampak yang belum terbukti
-- [ ] Setiap angka punya rujukan ke dokumen sumbernya
+- [x] Semua 10 bagian ada
+- [x] Tidak ada klaim dampak yang belum terbukti
+- [x] Setiap angka punya rujukan ke dokumen sumbernya
 
 ---
 
@@ -298,9 +298,9 @@ Playbook mewajibkan 6 poin ini, jadikan 10–12 slide:
 
 ### Kriteria selesai
 
-- [ ] Enam poin wajib slide tercakup
-- [ ] Naskah video berjumlah 1.300–1.500 kata (≈10 menit bicara)
-- [ ] Ada pembagian segmen per anggota
+- [x] Enam poin wajib slide tercakup
+- [x] Naskah video berjumlah 1.300–1.500 kata (≈10 menit bicara) — 1.329 kata naskah utama, 1.438 dengan kalimat cadangan
+- [x] Ada pembagian segmen per anggota
 
 ---
 
@@ -329,9 +329,11 @@ Dari audit sebelumnya, dua masalah di layar HP:
 
 ### Kriteria selesai
 
-- [ ] Di 390×844 tidak ada scroll horizontal
-- [ ] Tombol utama di halaman terakhir bisa diklik tanpa tertutup nav
-- [ ] Tidak ada perubahan pada tampilan desktop
+- [x] Di 390×844 tidak ada scroll horizontal (10 halaman diukur dengan API tiruan lokal)
+- [x] Tombol utama di halaman terakhir bisa diklik tanpa tertutup nav (jarak minimum 64 px; Kasir dengan keranjang 1 px → 81 px)
+- [x] Tidak ada perubahan pada tampilan desktop (tab grafik di 1280 px tetap satu, lebar sama)
+
+**Penyebab yang ditemukan:** `Segmented` punya kelas bawaan `inline-flex` yang menang atas `hidden`, sehingga tab grafik versi desktop ikut tampil di ponsel (dobel). Bar keranjang Kasir di ponsel menutupi baris transaksi terakhir dan tidak memperhitungkan safe area iPhone.
 
 ---
 

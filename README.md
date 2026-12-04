@@ -112,7 +112,10 @@ Password dibuat acak dan dicetak sekali. Setelah login, pemilik bisa membuat aku
 cd backend && npm test          # logika rekap + validasi API (tanpa DB)
 cd backend && npm run test:db   # integrasi dengan DB (pakai .env; data uji berprefix "test-" dibersihkan otomatis)
 cd ai-service && .venv\Scripts\python -m pytest -q
+cd frontend && npm test         # format Rupiah, pesan error API, URL foto menu (Vitest)
 ```
+
+Ketiga perintah tanpa DB di atas juga dijalankan otomatis oleh GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) di setiap pull request dan push ke `main`.
 
 ---
 
@@ -216,6 +219,24 @@ Alasannya, serverless membuka banyak koneksi singkat. `DIRECT_URL` tetap memakai
 - Request pertama setelah lama tidak dipakai bisa lambat beberapa detik (*cold start*). Antrean offline di frontend memastikan transaksi tidak hilang.
 
 **Alternatif server biasa:** [`render.yaml`](render.yaml) (Render Blueprint) men-deploy backend dan ai-service sebagai server yang terus menyala, dengan realtime Socket.IO aktif. Render mewajibkan verifikasi kartu kredit meskipun plan Free.
+
+## Model Machine Learning
+
+Semua model hasil training ada di repo, di folder [`ai-service/models/`](ai-service/models) (±650 KB).
+
+| Berkas | Isi | Dipakai untuk |
+|---|---|---|
+| `intent.json` | Bobot TF-IDF + regresi logistik, 6 kelas | Menentukan jenis pertanyaan di Asisten AI (`/chat`) |
+| `sentiment.json` | Bobot TF-IDF + regresi logistik, 2 kelas | Menandai ulasan/keluhan negatif (`/analyze-sentiment`) |
+| `kb_vectors_local.npy` | Vektor 30 chunk basis pengetahuan (2048 dimensi) | Pencarian RAG |
+| `kb_local.faiss` | Index FAISS dari vektor di atas | Pencarian RAG (opsional, ada cadangan numpy) |
+| `kb_meta_local.json` | Daftar dan isi chunk | Sumber jawaban RAG |
+
+Forecasting penjualan memakai **baseline** (rata-rata × faktor hari), sehingga tidak ada berkas modelnya. Bila `python -m training.train_forecast` menghasilkan model yang lebih baik, berkasnya disimpan sebagai `models/forecast_model.joblib` dan otomatis dipakai. Perbandingan model dan alasannya ada di [`ai-service/README.md`](ai-service/README.md) §3–§6.
+
+**Link Google Drive:** _belum diisi._ Salinan isi `ai-service/models/` akan diunggah ke Google Drive dan dibagikan ke `capstone@student.devacademy.id`.
+
+**Cara memuat model:** tidak perlu langkah tambahan. Berkas model ikut ter-commit dan dibaca ai-service saat start, lewat `ai-service/app/ml/registry.py` (intent dan sentimen) serta `ai-service/app/rag.py` (index RAG). Cek di `GET /` ai-service: `"models": {"intent": true, "sentiment": true}` dan `"rag": {"available": true}`. Untuk melatih ulang, lihat [`ai-service/README.md`](ai-service/README.md) §10.
 
 ## Data & sumber
 - Menu, HPP, harga jual, qty bulanan, dan biaya operasional berasal dari file UMKM `PERHITUNGAN PENDAPTAN CEES-1.xlsx` (data primer, tanpa identitas pelanggan).
