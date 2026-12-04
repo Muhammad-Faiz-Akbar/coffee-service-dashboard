@@ -45,18 +45,18 @@ Dampak praktis sekarang: **kecil** — kasir perlu sengaja membuka DevTools. Tet
 Dari folder `backend`, di laptop yang punya akses database:
 
 ```bash
-npm run user:create-owner -- --username=faiz --name="Muhammad Faiz Akbar"
+npm run user:create-owner -- --username=pemilik --name="Pemilik Coffee Service"
 ```
 
 Keluaran:
 
 ```
 Dibuat akun OWNER:
-  id        : 1003
-  username  : faiz
-  nama      : Muhammad Faiz Akbar
+  id        : 1008
+  username  : pemilik
+  nama      : Pemilik Coffee Service
   peran     : OWNER
-  password  : Fty7-YU2J-Aksw-Xrqq  (dibuat otomatis)
+  password  : ****-****-****-****  (dibuat otomatis)
 ```
 
 - Password **acak 16 karakter**, dikelompokkan 4 huruf agar mudah diketik di HP
@@ -73,13 +73,13 @@ Ingin password sendiri? Tambahkan `--password=...`. Tetapi hindari menerapkannya
 Akun demo dari `seed.js` bernama `owner` dan `kasir`. Menghapusnya **tidak** menghilangkan riwayat: semua transaksi, pembatalan, entri kas, dan log AI yang dibuat akun itu dipindahkan dulu ke akun pemilik baru.
 
 ```bash
-npm run user:create-owner -- --username=faiz --name="Faiz" --remove-demos --yes
+npm run user:create-owner -- --username=pemilik --name="Pemilik Coffee Service" --remove-demos --yes
 ```
 
 ```
-  ✓ @owner dihapus — riwayat dialihkan ke @faiz
+  ✓ @owner dihapus — riwayat dialihkan ke @pemilik
     1 transaksi · 4 pembatalan · 0 entri kas · 90 log AI
-  ✓ @kasir dihapus — riwayat dialihkan ke @faiz
+  ✓ @kasir dihapus — riwayat dialihkan ke @pemilik
     3 transaksi · 0 pembatalan · 1 entri kas · 0 log AI
 ```
 
@@ -111,7 +111,33 @@ Aturan username: huruf kecil, angka, titik, underscore. 3–30 karakter.
 
 ---
 
-## 5. Mengganti password
+## 5. Mengubah nama, username, dan peran
+
+Nama yang salah ketik atau username yang keliru **tidak perlu membuat akun baru**.
+
+1. Login sebagai OWNER
+2. Buka **Pengguna**
+3. Klik **Ubah** pada akun yang dituju
+4. Ubah **Nama**, **Username**, atau **Peran**
+5. Klik **Simpan**
+
+✅ **Yang harus terlihat:** nama dan `@username` di daftar langsung berubah.
+
+Hal yang perlu diketahui:
+
+| Hal | Perilaku |
+|---|---|
+| **Username** | Dipakai untuk login. Kalau diubah, karyawan harus login memakai username baru; password tetap sama |
+| **Username bentrok** | Ditolak dengan pesan "Username sudah dipakai" — tidak ada dua akun berusername sama |
+| **Sesi yang sedang aktif** | Tidak terputus. Token menyimpan id akun, bukan username, jadi tidak perlu login ulang |
+| **Mengubah nama di laporan lama** | Nama **ikut berubah di seluruh riwayat**, karena laporan membaca data akun, bukan salinan nama |
+| **Mengubah peran sendiri** | Ditolak — mencegah pemilik terakhir kehilangan akses kelola akun |
+
+Lewat API: `PATCH /api/v1/users/:id` dengan `{ "name": "...", "username": "...", "role": "OWNER" }`.
+
+---
+
+## 6. Mengganti password
 
 ### Password orang lain (pemilik mereset karyawan)
 
@@ -127,7 +153,7 @@ Lewat API: `PATCH /api/v1/auth/password` dengan `{ currentPassword, newPassword 
 
 ---
 
-## 6. Menonaktifkan akun
+## 7. Menonaktifkan akun
 
 Untuk karyawan yang berhenti. **Pengguna** → klik akun → matikan **Status aktif**.
 
@@ -138,7 +164,7 @@ Ini **lebih baik daripada menghapus**, karena laporan historis tetap menyebut na
 
 ---
 
-## 7. Yang tidak bisa dilakukan siapa pun
+## 8. Yang tidak bisa dilakukan siapa pun
 
 | Larangan | Alasan |
 |---|---|
@@ -151,22 +177,22 @@ Secara praktis selalu tersisa minimal satu OWNER aktif, karena akun sendiri tida
 
 ---
 
-## 8. Kalau pemilik lupa password
+## 9. Kalau pemilik lupa password
 
 Tidak ada fitur "lupa password" lewat email (belum ada layanan email). Pemulihan dilakukan dari laptop yang punya akses database:
 
 ```bash
 cd backend
-npm run user:create-owner -- --username=faiz --name="Muhammad Faiz Akbar"
+npm run user:create-owner -- --username=pemilik --name="Pemilik Coffee Service"
 ```
 
-Perintah ini menimpa password akun `faiz` dengan password baru yang dicetak di terminal. Tidak menghapus data apa pun.
+Perintah ini menimpa password akun `pemilik` dengan password baru yang dicetak di terminal. Tidak menghapus data apa pun.
 
 Kalau semua akun OWNER tidak bisa diakses, jalankan perintah yang sama dengan username baru, lalu nonaktifkan akun lama lewat aplikasi.
 
 ---
 
-## 9. Daftar periksa keamanan sebelum diserahkan ke UMKM
+## 10. Daftar periksa keamanan sebelum diserahkan ke UMKM
 
 - [x] Akun demo (`owner`, `kasir`) sudah dihapus
 - [ ] Password pemilik diganti dari yang tercetak di terminal
@@ -179,7 +205,7 @@ Kalau semua akun OWNER tidak bisa diakses, jalankan perintah yang sama dengan us
 
 ---
 
-## 10. Kenapa seed tidak lagi memakai password tetap
+## 11. Kenapa seed tidak lagi memakai password tetap
 
 `prisma/seed.js` dulu membuat `owner/owner123` dan `kasir/kasir123`, dan password itu tertulis di README. Siapa pun yang membaca repo bisa masuk ke aplikasi produksi kalau seed pernah dijalankan di sana.
 
