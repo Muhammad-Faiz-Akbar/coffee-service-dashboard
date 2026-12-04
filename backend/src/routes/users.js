@@ -43,6 +43,7 @@ router.patch(
     params: J.object({ id: J.number().integer().positive().required() }),
     body: J.object({
       name: J.string().trim().min(2).max(50).label('Nama'),
+      username: J.string().trim().lowercase().pattern(/^[a-z0-9_.]{3,30}$/).label('Username'),
       role: J.string().valid('OWNER', 'KASIR').label('Peran'),
       active: J.boolean().label('Status aktif'),
       password: J.string().min(6).max(72).label('Password baru'),
@@ -55,6 +56,13 @@ router.patch(
     const { password, ...rest } = req.valid.body;
     if (id === req.user.id && (rest.active === false || rest.role === 'KASIR')) {
       throw unprocessable('Anda tidak bisa menonaktifkan atau menurunkan peran akun sendiri.');
+    }
+    // Username dipakai untuk login, jadi harus tetap unik antar akun.
+    if (rest.username && rest.username !== target.username) {
+      const taken = await prisma.user.findUnique({ where: { username: rest.username } });
+      if (taken) {
+        throw unprocessable('Username sudah dipakai.', { username: 'Username sudah dipakai' });
+      }
     }
     const user = await prisma.user.update({
       where: { id },

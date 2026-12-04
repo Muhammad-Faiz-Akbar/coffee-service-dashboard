@@ -59,9 +59,18 @@ export function AuthProvider({ children }) {
     return u;
   }, []);
 
+  // Dipakai setelah mengubah nama/username sendiri, agar header langsung ikut berubah
+  // tanpa perlu logout. Login tidak diulang karena token tetap berlaku.
+  const refresh = useCallback(async () => {
+    const res = await api.get('/auth/me');
+    const u = res.data.data.user;
+    setUser(u);
+    return u;
+  }, []);
+
   const value = useMemo(
-    () => ({ user, token, loading, login, logout, isOwner: user?.role === 'OWNER' }),
-    [user, token, loading, login, logout],
+    () => ({ user, token, loading, login, logout, refresh, isOwner: user?.role === 'OWNER' }),
+    [user, token, loading, login, logout, refresh],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

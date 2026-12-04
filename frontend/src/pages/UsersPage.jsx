@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { KeyRound, Plus, UserCog } from 'lucide-react';
+import { KeyRound, Pencil, Plus, UserCog } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, errorMessage, fieldErrors } from '../lib/api';
 import {
@@ -9,12 +9,14 @@ import {
 } from '../components/ui';
 
 export default function UsersPage() {
-  const { user: me } = useAuth();
+  const { user: me, refresh } = useAuth();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['users'], queryFn: () => api.get('/users').then((r) => r.data.data.users) });
   const [creating, setCreating] = useState(false);
   const [resetting, setResetting] = useState(null);
+  const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ name: '', username: '', password: '', role: 'KASIR' });
+  const [editForm, setEditForm] = useState({ name: '', username: '', role: 'KASIR' });
   const [newPassword, setNewPassword] = useState('');
 
   const createMut = useMutation({
@@ -39,7 +41,26 @@ export default function UsersPage() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
+  const editMut = useMutation({
+    mutationFn: ({ id, body }) => api.patch(`/users/${id}`, body),
+    onSuccess: async (res, vars) => {
+      toast.success(res.data.message);
+      qc.invalidateQueries({ queryKey: ['users'] });
+      setEditing(null);
+      // Kalau yang diubah akun sendiri, segarkan data login agar nama di header ikut berubah
+      if (vars.id === me.id) await refresh();
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  const openEdit = (u) => {
+    editMut.reset();
+    setEditForm({ name: u.name, username: u.username, role: u.role });
+    setEditing(u);
+  };
+
   const fe = fieldErrors(createMut.error);
+  const feEdit = fieldErrors(editMut.error);
 
   return (
     <div>
@@ -61,7 +82,8 @@ export default function UsersPage() {
                 </div>
                 <Badge tone={u.role === 'OWNER' ? 'brand' : 'stone'}>{u.role === 'OWNER' ? 'Pemilik' : 'Kasir'}</Badge>
                 {!u.active && <Badge tone="red">Nonaktif</Badge>}
-                <div className="flex gap-1">
+                <div className="flex flex-wrap gap-1">
+                  <Button variant="ghost" size="sm" icon={Pencil} onClick={() => openEdit(u)}>Ubah</Button>
                   <Button variant="ghost" size="sm" icon={KeyRound} onClick={() => setResetting(u)}>Reset password</Button>
                   {u.id !== me.id && (
                     <Button variant="ghost" size="sm" icon={UserCog} loading={patchMut.isPending && patchMut.variables?.id === u.id} onClick={() => patchMut.mutate({ id: u.id, body: { active: !u.active } })}>
@@ -90,6 +112,29 @@ export default function UsersPage() {
           <Field label="Peran">
             <Segmented value={form.role} onChange={(role) => setForm((f) => ({ ...f, role }))} options={[{ value: 'KASIR', label: 'Kasir' }, { value: 'OWNER', label: 'Pemilik' }]} />
           </Field>
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(editing)}
+        onClose={() => setEditing(null)}
+        title={`Ubah akun ${editing?.name || ''}`}
+        footer={<><Button variant="secondary" onClick={() => setEditing(null)}>Batal</Button><Button loading={editMut.isPending} onClick={() => editMut.mutate({ id: editing.id, body: editForm })}>Simpan</Button></>}
+      >
+        <div className="space-y-4">
+          <Field label="Nama" error={feEdit.name} hint="Nama yang tampil di aplikasi dan di laporan.">
+            <input className="input" value={editForm.name} onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))} placeholder="mis. Rahmat" />
+          </Field>
+          <Field label="Username" error={feEdit.username} hint="Dipakai untuk login. Huruf kecil/angka, 3–30 karakter, tanpa spasi.">
+            <input className="input" autoCapitalize="none" value={editForm.username} onChange={(e) => setEditForm((f) => ({ ...f, username: e.target.value.toLowerCase() }))} />
+          </Field>
+          {editing?.id === me.id ? (
+            <p className="text-sm text-stone-500">Peran akun sendiri tidak bisa diturunkan dari Pemilik.</p>
+          ) : (
+            <Field label="Peran">
+              <Segmented value={editForm.role} onChange={(role) => setEditForm((f) => ({ ...f, role }))} options={[{ value: 'KASIR', label: 'Kasir' }, { value: 'OWNER', label: 'Pemilik' }]} />
+            </Field>
+          )}
         </div>
       </Modal>
 
