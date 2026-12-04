@@ -16,8 +16,11 @@ const INTENT_LABEL = {
   tanya_produk: 'Produk',
   minta_saran: 'Saran',
   keluhan: 'Keluhan',
+  tanya_operasional: 'Info toko',
   di_luar_konteks: 'Di luar konteks',
 };
+
+const SENTIMENT_LABEL = { positif: 'Pelanggan positif', negatif: 'Nada negatif' };
 
 export default function AssistantPage() {
   const [messages, setMessages] = useState([]);
@@ -46,7 +49,7 @@ export default function AssistantPage() {
   const mut = useMutation({
     mutationFn: (message) => api.post('/ai/chat', { message }).then((r) => r.data.data),
     onSuccess: (d) => setMessages((m) => [...m, d.available
-      ? { role: 'bot', text: d.reply, intent: d.intent, fallback: d.is_fallback, escalate: d.escalate }
+      ? { role: 'bot', text: d.reply, intent: d.intent, fallback: d.is_fallback, escalate: d.escalate, sentiment: d.sentiment, sources: d.sources }
       : { role: 'bot', text: d.message, error: true }]),
     onError: (err) => setMessages((m) => [...m, { role: 'bot', text: errorMessage(err), error: true }]),
   });
@@ -81,9 +84,19 @@ export default function AssistantPage() {
                 {m.role === 'bot' && (m.intent || m.fallback) && (
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {m.intent && <Badge tone="stone" className="bg-white">{INTENT_LABEL[m.intent] || m.intent}</Badge>}
+                    {m.sentiment && (
+                      <Badge tone={m.sentiment.label === 'negatif' ? 'red' : 'green'}>
+                        {SENTIMENT_LABEL[m.sentiment.label] || m.sentiment.label} · {Math.round((m.sentiment.confidence || 0) * 100)}%
+                      </Badge>
+                    )}
                     {m.fallback && <Badge tone="amber">Mode cadangan</Badge>}
                     {m.escalate && <Badge tone="red">Diteruskan ke pemilik</Badge>}
                   </div>
+                )}
+                {m.role === 'bot' && m.sources?.length > 0 && (
+                  <p className="mt-1.5 text-[11px] leading-snug text-stone-400">
+                    Sumber: {m.sources.slice(0, 3).map((s) => s.title).join(' · ')}
+                  </p>
                 )}
               </div>
             </div>
