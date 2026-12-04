@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSync } from '../context/SyncContext';
 import { Spinner, cx } from './ui';
 import { THEMES, useTheme } from '../lib/theme';
+import InstallBanner from './InstallBanner';
 
 /** Pilihan tema warna (Biru / Cokelat), disimpan per perangkat */
 function ThemeSwitch({ className }) {
@@ -154,6 +155,7 @@ export default function Layout() {
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-5 lg:px-8 lg:pb-10">
+          <InstallBanner className="mb-4" />
           <Suspense fallback={<Spinner />}>
             <Outlet />
           </Suspense>
