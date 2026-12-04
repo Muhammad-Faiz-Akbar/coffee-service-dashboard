@@ -6,11 +6,12 @@ import { useSync } from '../context/SyncContext';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../lib/api';
 import { newClientId } from '../lib/outbox';
-import { CATEGORY_LABEL, PAYMENT_LABEL, num, parseNumber, rupiah } from '../lib/format';
+import { PAYMENT_LABEL, num, parseNumber, rupiah } from '../lib/format';
+import { categoriesFromProducts } from '../lib/categories';
 import { fmtTime, todayKey } from '../lib/dates';
 import { useDaily, useProducts, useTransactions } from '../lib/queries';
 import {
-  Badge, Button, Card, CardHeader, EmptyState, ErrorState, Modal, Segmented, Skeleton, cx,
+  Badge, Button, Card, CardHeader, CategoryTag, EmptyState, ErrorState, Modal, Segmented, Skeleton, cx,
 } from '../components/ui';
 import VoidDialog from '../components/VoidDialog';
 import { imageUrlFor } from '../lib/image';
@@ -172,8 +173,11 @@ export default function PosPage() {
     }
   }, [productsQ.data]);
 
+  // Filter kategori diambil dari menu yang ada, jadi kategori kosong tidak tampil di kasir.
+  const categories = useMemo(() => categoriesFromProducts(products), [products]);
+  const activeCategory = categories.some((c) => c.id === category) ? category : 'ALL';
   const filtered = products.filter((p) =>
-    (category === 'ALL' || p.category === category) && p.name.toLowerCase().includes(search.trim().toLowerCase()));
+    (activeCategory === 'ALL' || p.category?.id === activeCategory) && p.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   const add = (p) => setDraft((d) => ({ ...d, items: { ...d.items, [p.id]: Math.min((d.items[p.id] || 0) + 1, 500) } }));
   const cartCount = Object.values(draft.items).reduce((s, q) => s + q, 0);
@@ -214,7 +218,18 @@ export default function PosPage() {
   };
 
   const t = daily.data?.totals;
-  const cats = [{ value: 'ALL', label: 'Semua' }, ...Object.entries(CATEGORY_LABEL).map(([value, label]) => ({ value, label }))];
+  const cats = [
+    { value: 'ALL', label: 'Semua' },
+    ...categories.map((c) => ({
+      value: c.id,
+      label: (
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.color }} aria-hidden="true" />
+          {c.name}
+        </span>
+      ),
+    })),
+  ];
 
   return (
     <div className="lg:grid lg:grid-cols-[1fr_380px] lg:gap-6">
@@ -243,7 +258,7 @@ export default function PosPage() {
               <button type="button" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-stone-400 hover:text-stone-700" onClick={() => setSearch('')} aria-label="Hapus pencarian"><X className="size-4" /></button>
             )}
           </div>
-          <Segmented className="overflow-x-auto" options={cats} value={category} onChange={setCategory} />
+          <Segmented className="overflow-x-auto" options={cats} value={activeCategory} onChange={setCategory} />
         </div>
 
         {/* Grid menu */}
@@ -285,6 +300,7 @@ export default function PosPage() {
                     />
                   )}
                   <span className="pr-7 text-[15px] font-semibold leading-snug text-stone-900">{p.name}</span>
+                  {typeof p.category === 'object' && <CategoryTag category={p.category} size="xs" className="mt-1 self-start" />}
                   <span className="tabular mt-2 text-sm font-bold text-brand-700">{rupiah(p.price)}</span>
                   {qty > 0 && (
                     <span className="tabular absolute right-2 top-2 grid min-w-7 place-items-center rounded-full bg-brand-700 px-1.5 py-0.5 text-xs font-bold text-white">{qty}</span>

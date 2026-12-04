@@ -21,12 +21,12 @@ export async function buildChatContext() {
   const [todaySum, monthSum, products] = await Promise.all([
     buildSummary(today, today, 'day'),
     buildSummary(monthStart, today, 'week'),
-    prisma.product.findMany({ where: { isActive: true }, select: { name: true, price: true, category: true } }),
+    prisma.product.findMany({ where: { isActive: true }, select: { name: true, price: true, category: { select: { name: true } } } }),
   ]);
   return {
     today: { date: today, ...compactSummary(todaySum) },
     this_month: compactSummary(monthSum),
-    menu: products,
+    menu: products.map((p) => ({ ...p, category: p.category.name })),
   };
 }
 

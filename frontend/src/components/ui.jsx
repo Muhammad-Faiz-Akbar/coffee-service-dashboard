@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AlertCircle, Inbox, Loader2, RotateCw, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { pct } from '../lib/format';
+import { tagTextColor } from '../lib/categories';
 
 const cx = (...c) => c.filter(Boolean).join(' ');
 export { cx };
@@ -128,6 +129,20 @@ export function Badge({ tone = 'stone', children, className }) {
   return <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>;
 }
 
+/** Tag kategori menu dengan warna pilihan pemilik. */
+export function CategoryTag({ category, size = 'sm', className }) {
+  if (!category?.name) return null;
+  const sizes = { xs: 'px-1.5 py-px text-[10px]', sm: 'px-2 py-0.5 text-xs' };
+  return (
+    <span
+      className={cx('inline-block max-w-full truncate rounded-full align-middle font-semibold leading-normal', sizes[size], className)}
+      style={{ backgroundColor: category.color, color: tagTextColor(category.color) }}
+    >
+      {category.name}
+    </span>
+  );
+}
+
 /** Perubahan vs periode sebelumnya. inverse=true untuk metrik yang lebih baik jika turun (pengeluaran) */
 export function Delta({ value, inverse = false }) {
   if (value === null || value === undefined) return <span className="text-xs text-stone-400">— vs periode lalu</span>;
@@ -161,13 +176,24 @@ export function StatCard({ label, value, delta, inverse, hint, icon: Icon, accen
   );
 }
 
+// Modal yang sedang terbuka, urut dari bawah ke atas. Escape hanya menutup yang paling atas
+// (mis. pop-up kategori di atas form menu).
+const modalStack = [];
+
 export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && onClose?.();
+    const token = {};
+    modalStack.push(token);
+    const onKey = (e) => e.key === 'Escape' && modalStack.at(-1) === token && closeRef.current?.();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    return () => {
+      modalStack.splice(modalStack.indexOf(token), 1);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
   if (!open) return null;
   const widths = { sm: 'sm:max-w-sm', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl' };
   return (

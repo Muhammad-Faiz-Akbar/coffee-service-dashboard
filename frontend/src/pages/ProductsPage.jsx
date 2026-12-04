@@ -3,14 +3,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Coffee, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api, errorMessage, fieldErrors } from '../lib/api';
-import { CATEGORY_LABEL, num, parseNumber, rupiah } from '../lib/format';
+import { num, parseNumber, rupiah } from '../lib/format';
 import { useProducts } from '../lib/queries';
 import { fileToDataUrl, imageUrlFor } from '../lib/image';
 import {
-  Badge, Button, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Segmented, Skeleton, cx,
+  Button, CategoryTag, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Skeleton, cx,
 } from '../components/ui';
+import CategorySelect from '../components/CategorySelect';
 
-const EMPTY = { name: '', category: 'KOPI', price: '', hpp: '', isActive: true, sortOrder: 0 };
+const EMPTY = { name: '', categoryId: null, price: '', hpp: '', isActive: true, sortOrder: 0 };
 
 function ProductForm({ initial, onSubmit, submitting, serverErrors, photoPreview, onPickPhoto, onRemovePhoto, picking }) {
   const [form, setForm] = useState(initial);
@@ -25,11 +26,13 @@ function ProductForm({ initial, onSubmit, submitting, serverErrors, photoPreview
     e.preventDefault();
     const err = {};
     if (form.name.trim().length < 2) err.name = 'Nama menu minimal 2 karakter';
+    if (!form.categoryId) err.categoryId = 'Pilih kategori';
     if (price <= 0) err.price = 'Harga jual wajib diisi';
     if (hpp > price) err.hpp = 'HPP lebih besar dari harga jual — periksa lagi';
     setErrors(err);
-    if (err.name || err.price) return;
-    onSubmit({ ...form, name: form.name.trim(), price, hpp });
+    if (err.name || err.price || err.categoryId) return;
+    const { name, categoryId, isActive, sortOrder } = form;
+    onSubmit({ name: name.trim(), categoryId, price, hpp, isActive, sortOrder });
   };
 
   return (
@@ -37,8 +40,12 @@ function ProductForm({ initial, onSubmit, submitting, serverErrors, photoPreview
       <Field label="Nama menu" error={all.name}>
         <input className={cx('input', all.name && 'input-error')} value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="mis. Ice Aren Latte" />
       </Field>
-      <Field label="Kategori">
-        <Segmented className="w-full [&>button]:flex-1" value={form.category} onChange={(category) => setForm((f) => ({ ...f, category }))} options={Object.entries(CATEGORY_LABEL).map(([value, label]) => ({ value, label }))} />
+      <Field label="Kategori" error={all.categoryId} hint="Tambah atau ubah kategori (nama & warna tag) dari daftar ini.">
+        <CategorySelect
+          value={form.categoryId}
+          onChange={(categoryId) => setForm((f) => ({ ...f, categoryId }))}
+          invalid={Boolean(all.categoryId)}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Harga jual (Rp)" error={all.price}>
@@ -136,13 +143,14 @@ export default function ProductsPage() {
         toast.error(`Menu tersimpan, tetapi foto gagal diunggah: ${errorMessage(err)}`);
       }
       qc.invalidateQueries({ queryKey: ['products'] });
+      qc.invalidateQueries({ queryKey: ['categories'] }); // jumlah menu per kategori
       setEditing(null);
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
 
   const toggleMut = useMutation({
-    mutationFn: (p) => api.put(`/products/${p.id}`, { name: p.name, category: p.category, price: p.price, hpp: p.hpp, isActive: !p.isActive, sortOrder: p.sortOrder }),
+    mutationFn: (p) => api.put(`/products/${p.id}`, { name: p.name, categoryId: p.categoryId, price: p.price, hpp: p.hpp, isActive: !p.isActive, sortOrder: p.sortOrder }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['products'] }),
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -182,7 +190,7 @@ export default function ProductsPage() {
                         <span>{p.name}</span>
                       </div>
                     </td>
-                    <td className="td"><Badge tone="brand">{CATEGORY_LABEL[p.category]}</Badge></td>
+                    <td className="td"><CategoryTag category={p.category} /></td>
                     <td className="td tabular text-right">{rupiah(p.price)}</td>
                     <td className="td tabular text-right text-stone-500">{rupiah(p.hpp)}</td>
                     <td className="td tabular text-right font-semibold">{rupiah(p.price - p.hpp)}</td>

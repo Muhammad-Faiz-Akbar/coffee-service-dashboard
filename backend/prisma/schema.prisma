@@ -16,6 +16,9 @@ enum Role {
   KASIR
 }
 
+// Usang sejak kategori bisa diatur pemilik (model Category). Kolom lamanya
+// masih ada agar backend versi lama tetap jalan selama masa deploy;
+// akan dihapus di migrasi berikutnya.
 enum ProductCategory {
   KOPI
   NON_KOPI
@@ -54,22 +57,38 @@ model User {
 }
 
 model Product {
-  id        Int             @id @default(autoincrement())
-  name      String          @unique
-  category  ProductCategory @default(KOPI)
-  price     Int // harga jual
-  hpp       Int // harga pokok penjualan per cup
-  isActive  Boolean         @default(true)
-  sortOrder Int             @default(0)
+  id             Int             @id @default(autoincrement())
+  name           String          @unique
+  categoryId     Int
+  category       Category        @relation(fields: [categoryId], references: [id])
+  legacyCategory ProductCategory @default(KOPI) @map("category") // usang, jangan dipakai
+  price          Int // harga jual
+  hpp            Int // harga pokok penjualan per cup
+  isActive       Boolean         @default(true)
+  sortOrder      Int             @default(0)
   // Foto menu disimpan sebagai data URL di database (tanpa layanan penyimpanan
   // tambahan). Kolom ini TIDAK pernah dikirim di daftar produk — hanya lewat
   // GET /products/:id/image — supaya payload daftar menu tetap kecil.
-  imageData    String?
-  imageVersion DateTime?
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  imageData      String?
+  imageVersion   DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   items TransactionItem[]
+
+  @@index([categoryId])
+}
+
+// Kategori menu yang bisa ditambah/diubah pemilik, tampil sebagai tag berwarna.
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  color     String // hex #rrggbb
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
 }
 
 model Transaction {

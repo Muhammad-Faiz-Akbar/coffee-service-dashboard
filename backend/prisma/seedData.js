@@ -1,6 +1,14 @@
 // Data dari file UMKM "PERHITUNGAN PENDAPTAN CEES-1.xlsx" (rekap bulanan Agustus–November).
 // Menu, HPP & harga jual diambil persis dari file tersebut.
 
+// Kategori bawaan. Sama dengan isi migrasi 20261205000000_product_categories;
+// setelah itu pemilik bebas menambah/mengubah lewat aplikasi.
+export const DEFAULT_CATEGORIES = [
+  { key: 'KOPI', name: 'Kopi', color: '#6f4e37', sortOrder: 1 },
+  { key: 'NON_KOPI', name: 'Non-Kopi', color: '#0f766e', sortOrder: 2 },
+  { key: 'TAMBAHAN', name: 'Tambahan', color: '#b45309', sortOrder: 3 },
+];
+
 export const PRODUCTS = [
   { name: 'Ice Sanger Cees', category: 'KOPI', hpp: 7893, price: 18000 },
   { name: 'Hot Sanger Cees', category: 'KOPI', hpp: 6038, price: 15000 },

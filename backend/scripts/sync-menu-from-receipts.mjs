@@ -30,7 +30,7 @@ const PRICE_FIX = [
 const NEW_MENU = [
   {
     name: 'Kopi Coklat',
-    category: 'KOPI',
+    categoryName: 'Kopi',
     price: 23000,
     hpp: 9093, // estimasi: setara Hot Kopi Susu Cees
     hppBasis: 'estimasi dari Hot Kopi Susu Cees (Rp 9.093)',
@@ -38,7 +38,7 @@ const NEW_MENU = [
   },
   {
     name: 'Ice Coklat Cees',
-    category: 'NON_KOPI',
+    categoryName: 'Non-Kopi',
     price: 21000,
     hpp: 6662, // estimasi: setara Ice Kopi Susu Cees
     hppBasis: 'estimasi dari Ice Kopi Susu Cees (Rp 6.662)',
@@ -83,8 +83,10 @@ async function main() {
   for (const m of NEW_MENU) {
     const ada = await prisma.product.findUnique({ where: { name: m.name }, select: { id: true } });
     if (ada) continue;
-    const { hppBasis, ...data } = m;
-    await prisma.product.create({ data });
+    const { hppBasis, categoryName, ...data } = m;
+    const category = await prisma.category.findUnique({ where: { name: categoryName }, select: { id: true } });
+    if (!category) { console.log(`  ! ${m.name} — kategori "${categoryName}" tidak ada, dilewati`); continue; }
+    await prisma.product.create({ data: { ...data, categoryId: category.id } });
     console.log(`  ✓ ${m.name} ditambahkan (${rp(m.price)}) — HPP ${hppBasis}`);
   }
 

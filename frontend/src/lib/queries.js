@@ -36,3 +36,10 @@ export const useCashCategories = () =>
     queryFn: () => get('/cash-entries/categories').then((d) => d.categories),
     staleTime: Infinity,
   });
+
+export const useCategories = () =>
+  useQuery({
+    queryKey: ['categories'],
+    queryFn: () => get('/categories').then((d) => d.categories),
+    staleTime: 5 * 60_000,
+  });
