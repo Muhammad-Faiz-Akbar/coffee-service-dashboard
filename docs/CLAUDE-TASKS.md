@@ -16,13 +16,14 @@ Repo ini sudah berjalan dan live. Jangan membangun ulang apa pun.
 | Backend | https://coffee-service-api.vercel.app |
 | AI service | https://coffee-service-ai.vercel.app (v1.1.0) |
 | Pemeriksaan | `./scripts/verify-deployment.sh` → 14 lulus, 0 gagal, 1 peringatan |
-| Tes | backend 45 lulus (`RUN_DB_TESTS=1`) · ai-service 44 lulus · frontend build OK |
+| Tes | backend 31 lulus + 14 butuh DB · ai-service 44 lulus · frontend 31 lulus · CI GitHub Actions hijau |
+| Rilis | [`v1.0.0`](https://github.com/siddiqmifthahul/coffee-service-dashboard/releases/tag/v1.0.0) (commit `3521093`); rilis hanya ada di repo `siddiqmifthahul`, tidak di fork |
 
 **Dua database, jangan tertukar:**
 
 | | Ref | Dipakai |
 |---|---|---|
-| Produksi | `fhsmlcsoedenibglzhwq` | Vercel; akan berisi data penjualan nyata UMKM |
+| Produksi | `fhsmlcsoedenibglzhwq` | Vercel; **sudah berisi data penjualan nyata** 1–4 Des 2026 (36 transaksi, Rp1.171.000) |
 | Pengembangan | `qxlvieejukaohvyhbvum` | `backend/.env` — tempat Anda bekerja |
 
 `npm run db:which` menunjukkan Anda sedang di mana. Perintah destruktif di produksi diblokir kecuali `--force-prod`.
@@ -33,15 +34,25 @@ Repo ini sudah berjalan dan live. Jangan membangun ulang apa pun.
 - Foto menu: unggah/ganti/hapus, tampil di kasir
 - Akun: ubah nama/username/peran, hapus akun demo
 - **HPP tidak lagi dikirim ke kasir** (Prioritas 1 di bawah sudah dikerjakan)
-- Panduan kasir PDF, pemisahan database, pengaman `db-guard`
+- Panduan kasir PDF, pemisahan database, pengaman `db-guard` (menolak `PROD_DB_REF` placeholder)
+- Menu diselaraskan dengan struk POS; transaksi asli 1–4 Des diimpor; sisa uji dibersihkan
+- Tema warna Biru (logo, default) + Cokelat — `frontend/src/lib/theme.js`
+- PWA (bisa dipasang, tetap terbuka offline) — `frontend/public/sw.js`, `frontend/src/lib/pwa.js`
 
 ### Yang belum — urutan yang disarankan
 
-1. ~~**Tes frontend** (Vitest) — prioritas 2~~ ✅ 22 tes di `frontend/src/lib/__tests__/`
+1. ~~**Tes frontend** (Vitest) — prioritas 2~~ ✅ 31 tes di `frontend/src/lib/__tests__/` (termasuk tema dan PWA)
 2. ~~**CI GitHub Actions** — prioritas 3~~ ✅ `.github/workflows/ci.yml`
 3. ~~**README compliance Playbook** — prioritas 4~~ ✅ kecuali link Google Drive (menunggu prioritas 5, butuh manusia)
 4. ~~**Project Brief, slide, naskah video** — prioritas 6 dan 7~~ ✅ draft di `docs/PROJECT-BRIEF-DRAFT.md`, `docs/SLIDE-OUTLINE.md`, `docs/VIDEO-SCRIPT.md` (bagian `[DIISI TIM]` butuh manusia)
 5. ~~**Perbaikan tampilan 390px** — prioritas 9~~ ✅ tab grafik Dashboard tidak lagi dobel/meluber; ruang bawah untuk bar keranjang Kasir
+
+Sisa yang **bisa** dikerjakan Claude (jangan dimulai tanpa diminta):
+- Rilis `v1.1.0` setelah link model Drive masuk README dan demo UMKM selesai
+- Feature-ablation forecasting, tombol impor CSV di aplikasi, index RAG dengan embedding Gemini
+- Ganti ikon cangkir generik dengan logo asli bila filenya diberikan
+
+Sisa yang butuh **manusia**: HPP Kopi Coklat & Ice Coklat Cees (estimasi), link Google Drive model, Laporan Kemajuan, mentoring, izin tertulis UMKM, nomor WhatsApp Meta.
 
 ### Deadline yang mengikat
 
