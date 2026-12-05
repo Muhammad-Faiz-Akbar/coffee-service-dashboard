@@ -1,5 +1,9 @@
 {
   "rows_raw": 1085,
+  "dummy_rows": 1085,
+  "real_rows": 0,
+  "is_dummy": true,
+  "mixed": false,
   "invalid_date": 0,
   "invalid_number": 0,
   "product_names_merged": 0,
@@ -8,7 +12,7 @@
   "duplicate_rows": 0,
   "subtotal_mismatch": 0,
   "rows_clean": 1085,
-  "is_dummy": true,
+  "rows_dropped": 0,
   "days": 104,
   "zero_sales_days": 0,
   "date_start": "2026-08-01",

@@ -1,0 +1,43 @@
+{
+  "pipeline": "training/prepare_data.py",
+  "pipeline_version": "1.0.0",
+  "generated_at": "2026-12-05T18:17:33",
+  "status": "dummy",
+  "mixed": false,
+  "dummy_rows": 1085,
+  "real_rows": 0,
+  "source": {
+    "file": "data/raw/transaksi.csv",
+    "sha256": "854658c38285132e62eeefbf36165b16d6145881204362427ac54077f1967ed2",
+    "bytes": 152028,
+    "rows_raw": 1085
+  },
+  "clean": {
+    "rows_raw": 1085,
+    "rows_clean": 1085,
+    "rows_dropped": 0,
+    "repairs": {
+      "invalid_date": 0,
+      "invalid_number": 0,
+      "non_positive_qty": 0,
+      "duplicate_rows": 0,
+      "subtotal_mismatch": 0
+    }
+  },
+  "date_range": {
+    "start": "2026-08-01",
+    "end": "2026-11-12"
+  },
+  "output": {
+    "file": "data/processed/daily_sales.csv",
+    "sha256": "a795b3f9cacc17ebd687cd5a4dda1d6f93b9fc1bbe20c34559fb47b24f62db0c",
+    "rows": 104,
+    "total_sales": 19079000,
+    "total_cups": 1146
+  },
+  "strict": {
+    "enabled": false,
+    "passed": true,
+    "violations": {}
+  }
+}
