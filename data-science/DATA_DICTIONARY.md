@@ -84,3 +84,39 @@ Semua nominal dalam **Rupiah (Rp)** tanpa desimal. Zona waktu **WIB (UTC+7)**.
 ## C. Data untuk model AI (`ai-service/data/`)
 - `raw/transaksi.csv`: hasil `npm run export:training` dari database (format seperti `transaksi_dummy.csv`).
 - `processed/daily_sales.csv`: `date, sales, cups, transactions` (1 baris per hari, hari tanpa penjualan = 0), dibuat oleh `ai-service/training/prepare_data.py`.
+
+### C.1 Kontrak CSV transaksi (`data/raw/transaksi.csv`)
+
+Dibaca oleh `ai-service/training/prepare_data.py`. Semua kolom di bawah **wajib ada**; kalau satu hilang, pipeline berhenti dengan `ValueError` — tidak ada data yang diproses setengah-setengah.
+
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `Tanggal` | date `YYYY-MM-DD` | WIB (UTC+7). Tidak terbaca → baris dibuang |
+| `Jam` | `HH:mm` | Tidak dipakai agregasi harian |
+| `Kode` | string | Kunci transaksi, contoh `TRX-260801-S0001` |
+| `Kasir` | string | Nama kasir pencatat |
+| `Metode Bayar` | Tunai / QRIS / Transfer | — |
+| `Menu` | string | Dirapikan: spasi berlebih dibuang, Title Case |
+| `Qty` | int | Harus > 0; tak terbaca atau ≤ 0 → baris dibuang |
+| `Harga` | int (Rp) | ≥ 0; tak terbaca → baris dibuang |
+| `Subtotal` | int (Rp) | Harus `Qty × Harga` (±0.5); selisih diperbaiki dan dicatat |
+| `Status` | `Selesai` / `Dibatalkan` | Selain `Selesai` diabaikan dari rekap |
+| `Catatan` | string | **Penanda dummy**: mengandung kata "dummy" (tanpa peduli kapitalisasi) = baris simulasi |
+
+- **Kunci dedupe:** `Kode + Menu + Qty + Subtotal`. Baris kembar persis dibuang (satu yang dipakai).
+- **Urutan operasi:** validasi tipe → buang tanggal/angka invalid → buang status ≠ `Selesai` → buang qty ≤ 0 / harga < 0 → buang duplikat → perbaiki subtotal. Karena itu `invalid_date`/`invalid_number` dihitung pada baris mentah, sedangkan `duplicate_rows` dihitung setelah penyaringan.
+- **Zona waktu:** tanggal dipakai apa adanya sebagai tanggal kalender WIB (tanpa konversi zona).
+- **BOM/CRLF:** file UTF-8 dengan BOM dan akhir baris CRLF diterima.
+
+### C.2 Keluaran pipeline & gerbang kualitas
+
+| Berkas | Isi |
+|---|---|
+| `processed/daily_sales.csv` | `date,sales,cups,transactions` — 1 baris/hari, tanggal bolong diisi 0 |
+| `reports/data_quality.json` | Hitungan baris: `rows_raw`, `rows_clean`, `rows_dropped`, `invalid_*`, `voided_rows`, `duplicate_rows`, `subtotal_mismatch`, `dummy_rows`, `real_rows`, `is_dummy`, `mixed` |
+| `reports/data_manifest.json` | Jejak asal-usul: SHA-256 file sumber & hasil, jumlah baris per status, rentang tanggal, versi pipeline, status strict |
+
+- `is_dummy` = ada baris bercatatan "dummy". `mixed` = ada baris dummy **dan** non-dummy dalam satu file.
+- Kode keluar `prepare_data`: `0` sukses · `1` tidak ada baris bersih · `2` `--strict`: ada baris dibuang/diperbaiki · `3` `--strict`: data campuran.
+- `--strict` gagal pada `invalid_date`, `invalid_number`, `non_positive_qty`, `duplicate_rows`, `subtotal_mismatch`. Baris `Dibatalkan` **tidak** dihitung pelanggaran karena itu data sah.
+- `ai-service/training/quality_gate.py` menolak training bila data `mixed` atau riwayat < 63 hari (28 hari fitur + 21 hari uji + 14 hari cadangan). Data dummy murni hanya diberi peringatan.

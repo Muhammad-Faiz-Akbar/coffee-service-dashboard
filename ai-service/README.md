@@ -57,8 +57,20 @@ Pemilik Coffee Service (Pak Rahmat Farhan) selama ini hanya punya rekap Excel bu
 | Cek konsistensi `subtotal = qty × harga` | Selisih diperbaiki dan dicatat |
 | Agregasi per hari (WIB): omzet, cup, jumlah transaksi | Bentuk deret waktu harian |
 | Lengkapi tanggal bolong dengan 0 | Deret waktu kontinu, sehingga lag tidak bergeser |
+| Deteksi asal baris: dummy vs riil | File yang mencampur keduanya ditandai `mixed` — bukan dilatih diam-diam |
+| Tulis `reports/data_manifest.json` | Hash sumber & hasil, jumlah baris per status, rentang tanggal, versi pipeline |
 
 Laporan kualitas data: `reports/data_quality.json`. Hasil terakhir: 1.085/1.085 baris bersih, 104 hari (1 Agu – 12 Nov 2026), total omzet Rp19.079.000, sama dengan total Excel.
+
+**Penjaga saat data dummy berganti ke data riil:**
+
+| Perintah | Perilaku |
+|---|---|
+| `python -m training.prepare_data` | Lembut (default): baris rusak dibuang/diperbaiki dan dicatat, tetap exit 0 — alur lama tidak berubah |
+| `python -m training.prepare_data --strict` | Gagal keras bila ada baris dibuang/diperbaiki (`exit 2`) atau file mencampur dummy+riil (`exit 3`); `daily_sales.csv` tidak ditulis |
+| `python -m training.train_forecast` | Menolak jalan bila `mixed` atau riwayat < 63 hari (lewat `training/quality_gate.py`), sebelum satu model pun dilatih |
+
+Kode keluar lain: `1` = tidak ada baris bersih sama sekali. Tes pengunci perilaku ini ada di `tests/test_prepare_data.py` (24 tes, tanpa DB/API key). Kontrak kolom CSV: [`data-science/DATA_DICTIONARY.md`](../data-science/DATA_DICTIONARY.md) §C.1.
 
 **Preprocessing teks** (intent & sentimen):
 - Case folding, tokenisasi `\b\w\w+\b`, buang stopword ringan Bahasa Indonesia.

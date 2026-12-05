@@ -33,6 +33,7 @@ from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 from xgboost import XGBRegressor
 
 from app.features import FEATURE_COLUMNS, MIN_HISTORY, build_features, recursive_forecast
+from training.quality_gate import check_trainable
 
 ROOT = Path(__file__).resolve().parent.parent
 DAILY = ROOT / "data" / "processed" / "daily_sales.csv"
@@ -172,8 +173,12 @@ def fmt_rp(v: float) -> str:
 def main() -> None:
     daily = pd.read_csv(DAILY, parse_dates=["date"])
     quality = json.loads(QUALITY.read_text(encoding="utf-8")) if QUALITY.exists() else {}
-    if len(daily) < MIN_HISTORY + TEST_DAYS + 14:
-        raise SystemExit(f"Data terlalu sedikit ({len(daily)} hari). Minimal {MIN_HISTORY + TEST_DAYS + 14} hari.")
+
+    # Gerbang kualitas: menolak data campuran dummy+riil dan riwayat yang terlalu
+    # pendek SEBELUM satu model pun dilatih, supaya tidak ada artefak setengah jadi.
+    blockers = check_trainable(quality, len(daily))
+    if blockers:
+        raise SystemExit("Training dibatalkan — data belum memenuhi syarat:\n- " + "\n- ".join(blockers))
 
     report: dict = {"generated_at": datetime.now().isoformat(timespec="seconds"), "is_dummy": quality.get("is_dummy", False), "targets": {}}
     best: dict = {}
